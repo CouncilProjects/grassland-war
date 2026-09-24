@@ -1,0 +1,93 @@
+export const ASSET_KEYS = Object.freeze({
+  GRASS: 'grass-sky',
+  LAVA: 'lava-patch',
+  GRAVEL: "gravel-patch",
+  RED_PARTICLE: 'red-part',
+
+  PLAYER_WALK_ANI_SHEET: 'player-walk',
+  PLAYER_IDLE_ANI_SHEET: 'player-idle',
+  PLAYER_ATTACK_ANI_SHEET: 'player-attack',
+  NPC_WALK_ANI_SHEET: 'npc-walk',
+
+  BUFF_ANIMATION_SHEET: 'buff-sheet',
+  ATTACK_SHEET: 'attack-sheet',
+  BOSS_SHEET: 'boss-sheet'
+});
+
+
+type asset = {
+  key: typeof ASSET_KEYS[keyof typeof ASSET_KEYS],
+  path: string
+}
+
+export const ASSETS: asset[] = [
+  {
+    key: ASSET_KEYS.GRAVEL,
+    path: '/assets/particles/gravel.png'
+  },
+  {
+    key: ASSET_KEYS.LAVA,
+    path: '/assets/particles/lava.jpg'
+  },
+  {
+    key: ASSET_KEYS.RED_PARTICLE,
+    path: '/assets/particles/red.png'
+  },
+  {
+    key: ASSET_KEYS.GRASS,
+    path: '/assets/skies/green-sky.webp'
+  }
+]
+
+type spriteSheetAsset = asset & {
+  fw: number,
+  fh: number,
+  margin?: number,
+  spacing?: number
+}
+export const SPRITESHEETS: spriteSheetAsset[] = [
+  {
+    key: ASSET_KEYS.PLAYER_ATTACK_ANI_SHEET,
+    path: '/assets/sprites/attack_sheet.png',
+    fh: 24,
+    fw: 24,
+  },
+  {
+    key: ASSET_KEYS.PLAYER_IDLE_ANI_SHEET,
+    path: '/assets/sprites/idle_sheet.png',
+    fh: 24,
+    fw: 24
+  },
+  {
+    key: ASSET_KEYS.PLAYER_WALK_ANI_SHEET,
+    path: '/assets/sprites/walk_sheet.png',
+    fw: 24,
+    fh: 24
+  },
+  {
+    key: ASSET_KEYS.NPC_WALK_ANI_SHEET,
+    path: '/assets/sprites/npc_walk_sheet.png',
+    fh: 24,
+    fw: 24
+  },
+  {
+    key: ASSET_KEYS.BUFF_ANIMATION_SHEET,
+    path: '/assets/sprites/gameBuffs.png',
+    fw: 24,
+    fh: 24,
+    margin: 2,
+    spacing: 4
+  },
+  {
+    key: ASSET_KEYS.ATTACK_SHEET,
+    path: '/assets/sprites/playerFire.png',
+    fh: 24,
+    fw: 24
+  },
+  {
+    key: ASSET_KEYS.BOSS_SHEET,
+    path: '/assets/sprites/gateBoss.png',
+    fh: 100,
+    fw: 100
+  }
+]
