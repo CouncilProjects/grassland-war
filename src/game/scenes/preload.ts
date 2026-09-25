@@ -31,7 +31,7 @@ export class PreloadScene extends Scene {
 
   create() {
     this.#createAnimations();
-    this.scene.start(SCENE_KEYS.MAIN_SCENE);
+    this.scene.start(SCENE_KEYS.TEST);
   }
 
   #createAnimations() {

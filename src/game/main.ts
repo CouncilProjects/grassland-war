@@ -2,6 +2,7 @@ import { Game as MainGame } from './scenes/Game';
 import { AUTO, Game, Scale, Types } from 'phaser';
 import { PreloadScene } from './scenes/preload';
 import { HUD } from './scenes/Hud';
+import { TestScene } from './scenes/testScene';
 
 // Find out more information about the Game Config at:
 // https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -17,14 +18,16 @@ const config: Types.Core.GameConfig = {
   },
   scene: [
     PreloadScene,
+    TestScene,
     MainGame,
     HUD
   ],
-  callbacks: {
-    preBoot: function (game) {
-      game.registry.merge({ hightscore: 0 })
+  physics: {
+    default: 'arcade',
+    arcade: {
+      debug: true
     }
-  }
+  },
 };
 
 const StartGame = (parent: string) => {

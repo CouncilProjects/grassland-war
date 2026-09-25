@@ -3,5 +3,6 @@
 export const SCENE_KEYS = {
   MAIN_SCENE: "main-scene",
   PRELOAD: 'preload-scene',
-  HUD: 'HUD-SCENE'
+  HUD: 'HUD-SCENE',
+  TEST: 'TEST-SCENE'
 }

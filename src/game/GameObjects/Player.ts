@@ -27,13 +27,13 @@ export type DebugKey = typeof debugKeys[keyof typeof debugKeys];
 // 2. Type for the enabled debug flags parameter
 export type DebugConfig = Partial<Record<DebugKey, boolean>>;
 
-export class Player extends Phaser.GameObjects.Sprite implements Entity, EnviromentAffectable {
+export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, EnviromentAffectable {
   private health: number;
   private speed: number;
   private currentFrameSpeed: number;
   private oriantation: Orientation;
   debugGraphics: Partial<Record<DebugKey, Phaser.GameObjects.Graphics>>
-  public hitBox: Phaser.Geom.Rectangle;
+  public hitbox: Phaser.Geom.Rectangle;
 
   //NOTE: declare is needed to narrow the type of state;
   declare state: PlayerState;
@@ -55,13 +55,55 @@ export class Player extends Phaser.GameObjects.Sprite implements Entity, Envirom
     this.play(PLAYER_ORIENTED[this.oriantation].walk);
     this.depth = 1;
     this.debugGraphics = {};
-    this.hitBox = new Phaser.Geom.Rectangle(0, 0, 16, 16);
+    this.hitbox = new Phaser.Geom.Rectangle(0, 0, 16, 16);
     this.updateHitbox();
 
     scene.add.existing(this);
+    scene.physics.add.existing(this);
+
+    this.currentFrameSpeed = this.speed;
+
+    this.setCollideWorldBounds(true);
+    this.body?.setSize(16, 16);
+
+    //NOTE: 2026-09-24 : while set size does by default (unless the 3rd param is false) a centering via x = frameWidth-width/2 
+    // using setOffset overrides it, so both x and y have to se set again.
+    this.body?.setOffset(4, 8);
+
   }
 
   performUpdate(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
+
+    if (this.state != PlayerState.ATTACK) {
+      this.oriantation = vecToOrientation(input, this.oriantation);
+
+      if (input.x == 0 && input.y == 0) {
+        this.state = PlayerState.IDLE;
+      } else {
+        this.state = PlayerState.WALK;
+      }
+
+      this.currentFrameSpeed = this.speed;
+
+      //NOTE: 2026-09-24 : change no1 now delta is handled internally so no need for delta/1000
+      this.setVelocity(input.x * this.currentFrameSpeed, input.y * this.currentFrameSpeed);
+    }
+
+    if (this.state != PlayerState.ATTACK && attackCommand) {
+      this.body?.stop();
+      this.state = PlayerState.ATTACK;
+      this.on('animationupdate', this.attackAnimation);
+      this.once('animationcomplete', () => {
+        this.events.emit(PLAYER_EVENTS.DEACTIVATE_DAMAGE, null);
+        this.state = PlayerState.IDLE;
+        this.off('animationupdate', this.attackAnimation);
+      });
+    }
+
+    this.setAnimation();
+  }
+
+  performUpdateOld(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
     this.delta = delta;
 
     if (this.state != PlayerState.ATTACK) {
@@ -105,7 +147,7 @@ export class Player extends Phaser.GameObjects.Sprite implements Entity, Envirom
     //NOTE: getBounds executes x = this.x - this.width * originX same for Y.
     // so a 24x24 sprite with center origin at 0.5 has top-left-x = this.x - 12
     // so (this.x - 12) + 4 => this.x-8 and (this.y-12)+8 => this.y-4 
-    this.hitBox.setTo(this.x - 8, this.y - 4, 16, 16);
+    this.hitbox.setTo(this.x - 8, this.y - 4, 16, 16);
   }
 
   private setAnimation() {
@@ -138,8 +180,6 @@ export class Player extends Phaser.GameObjects.Sprite implements Entity, Envirom
   }
 
   attackAnimation = (anim: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
-    console.log(frame.index);
-    console.log(anim);
     if (frame.index == 4) {
       this.applyAttack();
     }
@@ -147,19 +187,17 @@ export class Player extends Phaser.GameObjects.Sprite implements Entity, Envirom
 
   private applyAttack() {
     const deathZone = Phaser.Geom.Rectangle.Clone(this.getBounds());
+    this.debugArea(deathZone, debugKeys.ATTACK);
+
     let inp = orientationToVec(this.oriantation);
-    // NOTE: getBounds centers the rectangle, making the top-left-x be this.x - 12, we remove that so that the zone is centered at the player.
-    deathZone.x += (inp.x * this.width) + 12;
-    deathZone.y += (inp.y * this.height) + 12;
+    deathZone.x += (inp.x * this.width);
+    deathZone.y += (inp.y * this.height);
 
     this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.oriantation });
 
-    deathZone.x += (inp.x * this.width) - 12;
-    deathZone.y += (inp.y * this.height) - 12;
-    this.debugArea(deathZone, debugKeys.ATTACK);
   }
   givePrediction() {
-    let rect = Phaser.Geom.Rectangle.Clone(this.hitBox);
+    let rect = Phaser.Geom.Rectangle.Clone(this.hitbox);
     let vec = orientationToVec(this.oriantation);
     rect.x += vec.x * this.speed * (this.delta / 1000);
     rect.y += vec.y * this.speed * (this.delta / 1000);
@@ -260,7 +298,7 @@ export class Player extends Phaser.GameObjects.Sprite implements Entity, Envirom
     const gra = this.debugGraphics[debugKeys.HITBOX];
     if (!gra) return;
     gra.clear();
-    gra.strokeRect(this.hitBox.x, this.hitBox.y, this.hitBox.width, this.hitBox.height);
+    gra.strokeRect(this.hitbox.x, this.hitbox.y, this.hitbox.width, this.hitbox.height);
   }
 
   private debugArea(area: Phaser.Geom.Rectangle, key: DebugKey) {

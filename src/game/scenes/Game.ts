@@ -127,7 +127,7 @@ export class Game extends Scene {
         spawnWithoutOverlap(
           (x, y) => {
             spawnWithParticle(this, x, y, 2000, (x, y) => {
-              this.#npcList.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player.hitBox));
+              this.#npcList.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player.hitbox));
             });
           },
           this.#npcList.map((npc) => npc.hitBox),
@@ -190,7 +190,7 @@ export class Game extends Scene {
       spawnWithoutOverlap(
         (x, y) => {
           spawnWithParticle(this, x, y, 200, (x, y) => {
-            this.#npcList.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player.hitBox));
+            this.#npcList.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player.hitbox));
 
           })
         },
@@ -247,7 +247,7 @@ export class Game extends Scene {
     }
 
     this.#npcList.forEach((npc) => {
-      npc.target = this.#player.hitBox;
+      npc.target = this.#player.hitbox;
       npc.performUpdate(delta);
     });
   }
@@ -275,7 +275,7 @@ export class Game extends Scene {
 
   handleEnviromentChecks() {
     for (let enviroment of this.#enviroment) {
-      if (Geom.Rectangle.Overlaps(enviroment.predictive ? this.#player.givePrediction() : this.#player.hitBox, enviroment.getBounds())) {
+      if (Geom.Rectangle.Overlaps(enviroment.predictive ? this.#player.givePrediction() : this.#player.hitbox, enviroment.getBounds())) {
         enviroment.applyEffect(this.#player);
       }
     }
@@ -286,7 +286,7 @@ export class Game extends Scene {
 
   handleBuffChecks() {
     for (let buff of this.#buffList) {
-      if (Geom.Rectangle.Overlaps(this.#player.hitBox, buff.getBounds())) {
+      if (Geom.Rectangle.Overlaps(this.#player.hitbox, buff.getBounds())) {
         if (buff.buffType == "FREEZE") {
           buff.applyEffect(this.#npcList);
         } else {
@@ -313,7 +313,7 @@ export class Game extends Scene {
         }
       }
 
-      if (Geom.Rectangle.Overlaps(npc.hitBox, this.#player.hitBox)) {
+      if (Geom.Rectangle.Overlaps(npc.hitBox, this.#player.hitbox)) {
         if (npc.canAttack()) {
           this.#player.affectHealth(-1);
           npc.didAttack();
