@@ -18,14 +18,13 @@ const config: Types.Core.GameConfig = {
   },
   scene: [
     PreloadScene,
-    TestScene,
     MainGame,
     HUD
   ],
   physics: {
     default: 'arcade',
     arcade: {
-      debug: true
+      debug: false
     }
   },
 };

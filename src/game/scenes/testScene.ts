@@ -92,8 +92,10 @@ export class TestScene extends Scene {
     this.physics.add.overlap(this.#testSubject, this.buffs, (player, buff) => {
       (buff as MapBuff).applyEffect((buff as MapBuff).buffType == "FREEZE" ? this.#testSubject3 : [this.#testSubject]);
     })
+
+    this.#testSubject3.push(new Npc(this, 300, 300, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#testSubject));
     this.time.addEvent({
-      delay: 2000,
+      delay: 200000,
       loop: true,
       callback: () => {
         this.#testSubject3.push(new Npc(this, 200, 300, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#testSubject))

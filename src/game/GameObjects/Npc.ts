@@ -6,20 +6,17 @@ import { vecToOrientation } from "./utils";
 
 
 
-export class Npc extends Phaser.Physics.Arcade.Sprite implements Entity, EnviromentAffectable {
+export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
 
-  public hitbox: Phaser.Geom.Rectangle;
 
   private speed: number;
   private health: number;
   private oriantation: Orientation;
-  private debugGraphics: Phaser.GameObjects.Graphics;
 
   private attackCD: number;
 
   private direction: Phaser.Math.Vector2;
 
-  public debug: boolean;
 
   #target: Phaser.Types.Math.Vector2Like;
 
@@ -34,24 +31,21 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements Entity, Envirom
     this.direction = new Phaser.Math.Vector2(0, 0);
     this.depth = 1;
     this.attackCD = 0;
-    this.debugGraphics = scene.add.graphics({ lineStyle: { alpha: 1, width: 2, color: 0x0000ff } })
-    this.updateHitbox();
-
-    this.body?.setSize(16, 16);
-    this.body?.setOffset(4, 8);
 
 
-    console.log("TARGET GOTTEN:" + this.#target.x + " " + this.#target.y);
+
+
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    this.body?.setSize(16, 16);
+    this.body?.setOffset(4, 8);
     this.scene.physics.moveToObject(this, this.#target, this.speed);
+
 
   }
 
   destroy(fromScene?: boolean): void {
-    if (this.debugGraphics) {
-      this.debugGraphics.destroy();
-    }
+
     super.destroy();
   }
 
@@ -82,22 +76,10 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements Entity, Envirom
   }
 
 
-  performUpdate(delta: number, input?: Phaser.Math.Vector2, attackCommand?: boolean): void {
-    this.findDirection();
-    this.attackCD = Math.max(0, this.attackCD - delta);
-    this.setOriantation();
-    this.handleAnimation();
-    this.performMovement(delta);
 
-    if (this.debug) {
-      this.debugGraphics.clear();
-      this.debugGraphics.strokeRect(this.hitbox.x, this.hitbox.y, this.hitbox.width, this.hitbox.height);
-    }
-  }
 
   private handleAnimation() {
     const set = NPC_ORIENTED[this.oriantation];
-    console.log(set);
 
     this.play(set.walk, true);
     this.flipX = set.flipX;
@@ -105,7 +87,6 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements Entity, Envirom
 
   private findDirection() {
     let vel = this.body?.velocity;
-    console.log("VELOCITY2: " + vel?.x + " " + vel?.y);
     let diffx = vel?.x ?? 0;
     let diffy = vel?.y ?? 0;
 
@@ -124,23 +105,6 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements Entity, Envirom
 
   private setOriantation() {
     this.oriantation = vecToOrientation(this.direction, this.oriantation);
-  }
-
-  private performMovement(delta: number) {
-    this.x = this.x + this.direction.x * this.speed * (delta / 1000);
-    this.y = this.y + this.direction.y * this.speed * (delta / 1000);
-    this.updateHitbox();
-  }
-
-  private updateHitbox() {
-    //NOTE: 24x24 frame, with 16x16 icon with 0px spacing from the bottom and ~4 spacing from the top.
-    //that gives, 24-16 = 8, 8/2 = 4 so the top-left corner needs to move by 4, and the Y by an addition 4 for the top space.
-    let rect = Phaser.Geom.Rectangle.Clone(this.getBounds());
-    rect.width = 16;
-    rect.height = 16;
-    rect.x += 4;
-    rect.y += 8;
-    this.hitbox = rect;
   }
 
   applyDamage(damage: number, onDeath: () => void): void {

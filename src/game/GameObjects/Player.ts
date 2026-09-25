@@ -1,11 +1,11 @@
 import * as Phaser from "phaser";
-import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
-import { Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
-import { Entity, EnviromentAffectable } from "./Interfaces";
-import { orientationToVec, vecToOrientation } from "./utils";
-import { PlayerEventPayloads, PLAYER_EVENTS } from "../../events/playerEvents";
-import { TypedEventEmitter } from "../../events/typedEmmiter";
 import { GLOBAL_EVENTS, globalEvent } from "../../events/globalEvents";
+import { PLAYER_EVENTS, PlayerEventPayloads } from "../../events/playerEvents";
+import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
+import { TypedEventEmitter } from "../../events/typedEmmiter";
+import { Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
+import { EnviromentAffectable } from "./Interfaces";
+import { orientationToVec, vecToOrientation } from "./utils";
 const startHp = 10;
 const startSpeed = 50;
 
@@ -15,25 +15,11 @@ enum PlayerState {
   WALK
 }
 
-export const debugKeys = {
-  HITBOX: 'HITBOX',
-  PREDICTION: 'pred',
-  ATTACK: 'att',
-} as const;
-
-
-export type DebugKey = typeof debugKeys[keyof typeof debugKeys];
-
-// 2. Type for the enabled debug flags parameter
-export type DebugConfig = Partial<Record<DebugKey, boolean>>;
-
-export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, EnviromentAffectable {
+export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
   private health: number;
   private speed: number;
   private currentFrameSpeed: number;
   private oriantation: Orientation;
-  debugGraphics: Partial<Record<DebugKey, Phaser.GameObjects.Graphics>>
-  public hitbox: Phaser.Geom.Rectangle;
 
   //NOTE: declare is needed to narrow the type of state;
   declare state: PlayerState;
@@ -54,9 +40,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
     this.state = PlayerState.IDLE;
     this.play(PLAYER_ORIENTED[this.oriantation].walk);
     this.depth = 1;
-    this.debugGraphics = {};
-    this.hitbox = new Phaser.Geom.Rectangle(0, 0, 16, 16);
-    this.updateHitbox();
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -107,52 +90,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
     this.setAnimation();
   }
 
-  performUpdateOld(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
-    this.delta = delta;
-
-    if (this.state != PlayerState.ATTACK) {
-      this.oriantation = vecToOrientation(input, this.oriantation); //freeze player while attacking
-
-    }
-
-    if (attackCommand && this.state != PlayerState.ATTACK) {
-      this.state = PlayerState.ATTACK;
-      this.on('animationupdate', this.attackAnimation);
-      this.once('animationcomplete', () => {
-        this.state = PlayerState.IDLE;
-        console.log("I set idle");
-        this.off('animationupdate', this.attackAnimation);
-      });
-
-    }
-
-    this.setAnimation();
-
-    if (this.state != PlayerState.ATTACK) {
-      this.performMovement(input, delta);
-    }
-
-    this.debugHitbox();
-  }
 
 
 
-  private updateHitbox() {
-    //NOTE: 24x24 frame, with 16x16 icon with 0px spacing from the bottom and ~4 spacing from the top.
-    //that gives, 24-16 = 8, 8/2 = 4 so the top-left corner needs to move by 4, and the Y by an addition 4 for the top space.
-    /*if (!this.hitBox) {
-      let rect = Phaser.Geom.Rectangle.Clone(this.getBounds());
-      rect.width = 16;
-      rect.height = 16;
-      rect.x += 4;
-      rect.y += 8;
-      this.hitBox = rect;
-    }*/
-    //NOTE: getBounds executes x = this.x - this.width * originX same for Y.
-    // so a 24x24 sprite with center origin at 0.5 has top-left-x = this.x - 12
-    // so (this.x - 12) + 4 => this.x-8 and (this.y-12)+8 => this.y-4 
-    this.hitbox.setTo(this.x - 8, this.y - 4, 16, 16);
-  }
 
   private setAnimation() {
     const set = PLAYER_ORIENTED[this.oriantation];
@@ -167,21 +107,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
     this.flipX = set.flipX;
   }
 
-  private performMovement(input: Phaser.Math.Vector2, delta: number) {
-    if (this.state == PlayerState.ATTACK) return false;
-    const movement = input.x != 0 || input.y != 0;
-    if (!movement) {
-      this.state = PlayerState.IDLE;
-      this.currentFrameSpeed = this.speed;
-      return false;
-    };
-    this.x = this.x + input.x * this.currentFrameSpeed * (delta / 1000);
-    this.y = this.y + input.y * this.currentFrameSpeed * (delta / 1000);
-    this.updateHitbox();
-    this.state = PlayerState.WALK;
-    this.currentFrameSpeed = this.speed;
-    return true;
-  }
 
   attackAnimation = (anim: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
     if (frame.index == 4) {
@@ -191,7 +116,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
 
   private applyAttack() {
     const deathZone = Phaser.Geom.Rectangle.Clone(this.getBounds());
-    this.debugArea(deathZone, debugKeys.ATTACK);
 
     let inp = orientationToVec(this.oriantation);
     deathZone.x += (inp.x * this.width);
@@ -200,26 +124,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
     this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.oriantation });
 
   }
-  givePrediction() {
-    let rect = Phaser.Geom.Rectangle.Clone(this.hitbox);
-    let vec = orientationToVec(this.oriantation);
-    rect.x += vec.x * this.speed * (this.delta / 1000);
-    rect.y += vec.y * this.speed * (this.delta / 1000);
 
-    this.debugArea(rect, debugKeys.PREDICTION);
-
-
-
-    return rect;
-  }
 
 
   destroy(fromScene?: boolean): void {
-    Object.keys(this.debugGraphics).forEach((key) => {
-      const k = key as DebugKey;
-      this.debugGraphics[k]?.destroy();
-      delete this.debugGraphics[k];
-    });
     super.destroy();
   }
 
@@ -277,40 +185,5 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
   teleport(x: number, y: number): void {
     this.x = x;
     this.y = y;
-    this.updateHitbox();
-  }
-
-
-
-  initDebugGraphics(scene: Phaser.Scene, config: DebugConfig): void {
-    // Clear any existing graphics instances if re-initializing
-    Object.keys(this.debugGraphics).forEach((key) => {
-      const k = key as DebugKey;
-      this.debugGraphics[k]?.destroy();
-      delete this.debugGraphics[k];
-    });
-
-    // Create a dedicated Graphics object for each active debug key
-    (Object.keys(config) as DebugKey[]).forEach((key) => {
-      if (config[key]) {
-        this.debugGraphics[key] = scene.add.graphics();
-      }
-    });
-  }
-
-  private debugHitbox() {
-    const gra = this.debugGraphics[debugKeys.HITBOX];
-    if (!gra) return;
-    gra.clear();
-    gra.strokeRect(this.hitbox.x, this.hitbox.y, this.hitbox.width, this.hitbox.height);
-  }
-
-  private debugArea(area: Phaser.Geom.Rectangle, key: DebugKey) {
-    const gra = this.debugGraphics[key];
-    if (!gra) return;
-    console.log(gra);
-    gra.clear();
-    gra.lineStyle(2, 0xff0000, 1);
-    gra.strokeRect(area.x, area.y, area.width, area.height);
   }
 }

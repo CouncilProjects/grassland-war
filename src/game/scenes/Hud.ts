@@ -14,6 +14,6 @@ export class HUD extends Scene {
 
   create() {
     new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
-    //new HealthBar(this, this.scale.width - 250, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233);
+    new HealthBar(this, this.scale.width - 250, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233);
   }
 }

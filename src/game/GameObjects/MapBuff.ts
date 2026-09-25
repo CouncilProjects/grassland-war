@@ -71,3 +71,10 @@ export function makeFreezeBuff(scene: Phaser.Scene, x: number, y: number) {
     ANIMATION_KEYS.BUFF.FREEZE
   )
 }
+
+const allArray = [makeHealBuff, makeFreezeBuff, makeSpeedBuff];
+
+export function randomBuff(scene: Phaser.Scene, x: number, y: number) {
+  let index = Phaser.Math.Between(0, allArray.length - 1);
+  return allArray[index](scene, x, y);
+}

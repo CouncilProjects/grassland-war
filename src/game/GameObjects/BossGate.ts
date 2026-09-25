@@ -7,7 +7,7 @@ import { TypedEventEmitter } from "../../events/typedEmmiter";
 import { BOSS_EVENT_KEY, BOSS_EVENTS, BOSS_PAYLOADS } from "../../events/bossEvents";
 
 
-export class BossGate extends Phaser.GameObjects.Sprite implements Hittable {
+export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
   public hitbox: Phaser.Geom.Rectangle;
   private health: number;
 
@@ -26,6 +26,7 @@ export class BossGate extends Phaser.GameObjects.Sprite implements Hittable {
     this.setDepth(4);
 
     scene.add.existing(this);
+    scene.physics.add.existing(this, true);
   }
 
 
