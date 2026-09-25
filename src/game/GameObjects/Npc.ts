@@ -6,9 +6,9 @@ import { vecToOrientation } from "./utils";
 
 
 
-export class Npc extends Phaser.GameObjects.Sprite implements Entity, EnviromentAffectable {
+export class Npc extends Phaser.Physics.Arcade.Sprite implements Entity, EnviromentAffectable {
 
-  public hitBox: Phaser.Geom.Rectangle;
+  public hitbox: Phaser.Geom.Rectangle;
 
   private speed: number;
   private health: number;
@@ -21,10 +21,10 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
 
   public debug: boolean;
 
-  #target: Phaser.Geom.Rectangle;
+  #target: Phaser.Types.Math.Vector2Like;
 
 
-  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, target: Phaser.Geom.Rectangle) {
+  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, target: Phaser.Types.Math.Vector2Like) {
     super(scene, x, y, texture);
     this.speed = 30;
     this.health = 1;
@@ -36,7 +36,16 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
     this.attackCD = 0;
     this.debugGraphics = scene.add.graphics({ lineStyle: { alpha: 1, width: 2, color: 0x0000ff } })
     this.updateHitbox();
+
+    this.body?.setSize(16, 16);
+    this.body?.setOffset(4, 8);
+
+
+    console.log("TARGET GOTTEN:" + this.#target.x + " " + this.#target.y);
     scene.add.existing(this);
+    scene.physics.add.existing(this);
+    this.scene.physics.moveToObject(this, this.#target, this.speed);
+
   }
 
   destroy(fromScene?: boolean): void {
@@ -46,7 +55,7 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
     super.destroy();
   }
 
-  set target(tar: Phaser.Geom.Rectangle) {
+  set target(tar: Phaser.Types.Math.Vector2Like) {
     this.#target = tar;
   }
 
@@ -56,6 +65,20 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
 
   didAttack() {
     this.attackCD = 2000;
+  }
+
+  protected preUpdate(time: number, delta: number): void {
+    super.preUpdate(time, delta);
+    this.attackCD = Math.max(0, this.attackCD - delta);
+    this.findDirection();
+    this.setOriantation();
+    this.handleAnimation();
+
+    if (Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
+      this.scene.physics.moveToObject(this, this.#target, this.speed);
+    } else {
+      this.body?.stop();
+    }
   }
 
 
@@ -68,21 +91,24 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
 
     if (this.debug) {
       this.debugGraphics.clear();
-      this.debugGraphics.strokeRect(this.hitBox.x, this.hitBox.y, this.hitBox.width, this.hitBox.height);
+      this.debugGraphics.strokeRect(this.hitbox.x, this.hitbox.y, this.hitbox.width, this.hitbox.height);
     }
   }
 
   private handleAnimation() {
     const set = NPC_ORIENTED[this.oriantation];
+    console.log(set);
 
     this.play(set.walk, true);
     this.flipX = set.flipX;
   }
 
   private findDirection() {
-    let bounds = this.hitBox;
-    let diffx = this.#target.x - bounds.x;
-    let diffy = this.#target.y - bounds.y;
+    let vel = this.body?.velocity;
+    console.log("VELOCITY2: " + vel?.x + " " + vel?.y);
+    let diffx = vel?.x ?? 0;
+    let diffy = vel?.y ?? 0;
+
 
     //NOTE: this is to remove jitter in subpixel movements, also knows as 'deadzone'
     if (Math.abs(diffx) < 0.9) {
@@ -114,7 +140,7 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
     rect.height = 16;
     rect.x += 4;
     rect.y += 8;
-    this.hitBox = rect;
+    this.hitbox = rect;
   }
 
   applyDamage(damage: number, onDeath: () => void): void {

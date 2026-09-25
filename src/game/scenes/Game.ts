@@ -130,7 +130,7 @@ export class Game extends Scene {
               this.#npcList.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player.hitbox));
             });
           },
-          this.#npcList.map((npc) => npc.hitBox),
+          this.#npcList.map((npc) => npc.hitbox),
           24, 1, { strict: true, minx: 24, miny: 24, maxx: this.scale.width - 24, maxy: this.scale.height - 24 }
         )
       }
@@ -303,7 +303,7 @@ export class Game extends Scene {
       let npc = this.#npcList[i];
 
       if (this.#attackZoneLife == 4) {
-        if (Geom.Rectangle.Overlaps(attackBounds, npc.hitBox)) {
+        if (Geom.Rectangle.Overlaps(attackBounds, npc.hitbox)) {
           npc.applyDamage(1, () => {
             this.#score++;
             this.#textScore.setText(this.#score.toString());
@@ -313,7 +313,7 @@ export class Game extends Scene {
         }
       }
 
-      if (Geom.Rectangle.Overlaps(npc.hitBox, this.#player.hitbox)) {
+      if (Geom.Rectangle.Overlaps(npc.hitbox, this.#player.hitbox)) {
         if (npc.canAttack()) {
           this.#player.affectHealth(-1);
           npc.didAttack();

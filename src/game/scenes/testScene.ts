@@ -6,6 +6,9 @@ import { InputManager } from "../GameObjects/InputManager";
 import { PLAYER_EVENTS } from "../../events/playerEvents";
 import { FIRE_ORIENTED } from "./asset_mappings/oriantation_ani_map";
 import { makeGravel, makeLava, MapElement } from "../GameObjects/MapElement";
+import { Npc } from "../GameObjects/Npc";
+import { makeFreezeBuff, makeHealBuff, makeSpeedBuff, MapBuff } from "../GameObjects/MapBuff";
+import { EnviromentAffectable } from "../GameObjects/Interfaces";
 
 
 
@@ -20,11 +23,17 @@ export class TestScene extends Scene {
 
   #testSubject2: Player;
 
+  #testSubject3: Npc[] = [];
+
   #attack: Physics.Arcade.Image;
 
   #lava: MapElement[] = [];
 
   #gravel: MapElement[] = [];
+
+  buffs: MapBuff[] = [];
+  speed: MapBuff;
+  freeze: MapBuff;
 
   create() {
     this.add.image(this.scale.width / 2, this.scale.height / 2, ASSET_KEYS.GRASS);
@@ -72,10 +81,40 @@ export class TestScene extends Scene {
       this.#attack.disableBody(true, true);
     })
 
-    this.time.delayedCall(4000, () => {
-      this.#testSubject.affectBaseSpeed(-30, 3000, (og) => 10);
+    this.buffs.push(
+      ...[
+        makeHealBuff(this, 40, 60),
+        makeFreezeBuff(this, 70, 60),
+        makeSpeedBuff(this, 90, 60)
+      ]
+    )
+
+    this.physics.add.overlap(this.#testSubject, this.buffs, (player, buff) => {
+      (buff as MapBuff).applyEffect((buff as MapBuff).buffType == "FREEZE" ? this.#testSubject3 : [this.#testSubject]);
+    })
+    this.time.addEvent({
+      delay: 2000,
+      loop: true,
+      callback: () => {
+        this.#testSubject3.push(new Npc(this, 200, 300, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#testSubject))
+      }
     })
 
+    this.#testSubject3.push(new Npc(this, 300, 100, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#testSubject));
+
+
+    this.physics.add.overlap(this.#testSubject, this.#testSubject3, (pl, np) => {
+      if ((np as Npc).canAttack()) {
+        (pl as Player).affectHealth(-1);
+        (np as Npc).didAttack();
+      }
+    })
+
+    this.physics.add.overlap(this.#attack, this.#testSubject3, (at, np) => {
+      np.destroy();
+    })
+
+    this.scene.launch(SCENE_KEYS.HUD);
   }
 
   update(time: number, delta: number): void {
@@ -84,6 +123,7 @@ export class TestScene extends Scene {
     if (this.#attack.body?.enable) {
       this.#attack.body.enable = false;
     }
+
 
     this.#testSubject.performUpdate(delta, inp.movement, inp.attack);
   }
