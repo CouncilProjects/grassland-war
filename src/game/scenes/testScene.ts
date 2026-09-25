@@ -52,7 +52,8 @@ export class TestScene extends Scene {
     this.physics.add.collider(this.#testSubject, this.#lava);
 
     this.physics.add.overlap(this.#testSubject, this.#gravel, (player, gravel) => {
-      (player as Player).affectSpeed(0, (og, curr) => curr > og / 2 ? og / 2 : curr);
+      console.log("GRAVE:OVERRLAP");
+      (gravel as MapElement).applyEffect((player as Player));
     })
 
     this.#testSubject.events.on(PLAYER_EVENTS.ACTIVATE_DAMAGE, (args) => {

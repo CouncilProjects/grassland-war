@@ -2,7 +2,7 @@ import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { EnviromentAffectable } from "./Interfaces";
 import * as Phaser from 'phaser';
 
-export class MapElement extends Phaser.GameObjects.Image {
+export class MapElement extends Phaser.Physics.Arcade.Image {
   predictive: boolean;
   debugGraphics: Phaser.GameObjects.Graphics;
 
@@ -10,11 +10,13 @@ export class MapElement extends Phaser.GameObjects.Image {
     super(scene, x, y, texture);
     this.displayWidth = size;
     this.displayHeight = size;
+    this.body?.setSize(size, size);
     this.predictive = predictive;
     this.applyEffect = effect;
     this.depth = 0;
 
     scene.add.existing(this);
+    scene.physics.add.existing(this, true);
   }
 
   debugOn(scene: Phaser.Scene) {

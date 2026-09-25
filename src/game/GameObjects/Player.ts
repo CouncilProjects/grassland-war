@@ -83,10 +83,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements Entity, Envi
         this.state = PlayerState.WALK;
       }
 
-      this.currentFrameSpeed = this.speed;
+
 
       //NOTE: 2026-09-24 : change no1 now delta is handled internally so no need for delta/1000
       this.setVelocity(input.x * this.currentFrameSpeed, input.y * this.currentFrameSpeed);
+
+
+      // NOTE: 2026-09-25 : in the near future, maybe after the refactoring i want to look into maybe making a modifier/effects system to better handle changes base stats
+      this.currentFrameSpeed = this.speed; // reset speed;
     }
 
     if (this.state != PlayerState.ATTACK && attackCommand) {
