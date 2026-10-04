@@ -68,7 +68,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffec
     this.setOriantation();
     this.handleAnimation();
 
-    if (Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
+    if (this.attackCD == 0 && Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
       this.scene.physics.moveToObject(this, this.#target, this.speed);
     } else {
       this.body?.stop();
