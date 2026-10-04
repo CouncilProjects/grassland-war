@@ -19,8 +19,8 @@ export interface REGISTRY_PAYLOAD {
 
 
 // NOTE: future reminder, dont remove extends because thats what actually locks down the type to just keys of the payload.
-export function getRegistry<k extends keyof REGISTRY_PAYLOAD>(scene: Phaser.Scene, key: k): REGISTRY_PAYLOAD[k] {
-  return scene.registry.get(key) as REGISTRY_PAYLOAD[k];
+export function getRegistry<k extends keyof REGISTRY_PAYLOAD>(scene: Phaser.Scene, key: k): REGISTRY_PAYLOAD[k] | undefined {
+  return scene.registry.get(key) as REGISTRY_PAYLOAD[k] | undefined;
 }
 
 export function setRegistry<k extends keyof REGISTRY_PAYLOAD>(scene: Phaser.Scene, key: k, value: REGISTRY_PAYLOAD[k]) {

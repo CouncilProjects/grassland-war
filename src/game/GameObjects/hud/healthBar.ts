@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
-import { MODERN_HUD_TEXT_CONFIG, } from "../utils";
 import { getRegistry, REGISTRY_KEYS, RegKey } from "../../../events/registry";
+import { MODERN_HUD_TEXT_CONFIG, } from "../utils";
 
 export class HealthBar {
   private graphics: Phaser.GameObjects.Graphics;
@@ -10,15 +10,14 @@ export class HealthBar {
 
   private x: number;
   private y: number;
+  private scene: Phaser.Scene;
 
   private activeHealthColor: number
 
   constructor(scene: Phaser.Scene, x: number, y: number, lookKey: RegKey, color: number) {
+    this.scene = scene;
+
     let entityInfo = getRegistry(scene, lookKey);
-
-    this.max = entityInfo.max;
-    this.current = entityInfo.hp;
-
     this.graphics = new Phaser.GameObjects.Graphics(scene);
 
     this.activeHealthColor = color;
@@ -28,20 +27,44 @@ export class HealthBar {
 
     this.text = new Phaser.GameObjects.Text(scene, x, y, "HP", MODERN_HUD_TEXT_CONFIG);
 
-    scene.add.existing(this.text);
-    scene.add.existing(this.graphics);
+
+
+    if (entityInfo == undefined) {
+      scene.registry.events.on('setdata', (parent, key, value) => {
+        if (key == lookKey) {
+          this.max = value.max;
+          this.current = value.hp;
+          this.scene.add.existing(this.text);
+          this.scene.add.existing(this.graphics);
+          this.setUp(this.max - this.current);
+
+        }
+      });
+    } else {
+      this.max = entityInfo.max;
+      this.current = entityInfo.hp;
+      this.scene.add.existing(this.text);
+      this.scene.add.existing(this.graphics);
+      this.setUp(this.max - this.current);
+
+    }
+
+
+
+
+
 
 
 
     // https://docs.phaser.io/api-documentation/event/data-events#change_data
     scene.registry.events.on(`changedata-${lookKey}`, (parent, value, previousValue) => {
+      console.log("hiii");
       let difference = this.current - value.hp;
       this.max = value.max;
       this.current = value.hp;
       this.setUp(difference);
     })
 
-    this.setUp(0);
   }
 
   setUp(difference: number) {
