@@ -4,8 +4,8 @@ import { PLAYER_EVENTS, PlayerEventPayloads } from "../../events/playerEvents";
 import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
 import { TypedEventEmitter } from "../../events/typedEmmiter";
 import { Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
-import { EnviromentAffectable } from "./Interfaces";
-import { orientationToVec, vecToOrientation } from "./utils";
+import { EnviromentAffectable } from "../utils/Interfaces";
+import { orientationToVec, vecToOrientation } from "../utils/utils";
 const startHp = 10;
 const startSpeed = 50;
 

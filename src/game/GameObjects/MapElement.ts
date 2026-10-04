@@ -1,6 +1,6 @@
-import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
-import { EnviromentAffectable } from "./Interfaces";
 import * as Phaser from 'phaser';
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import { EnviromentAffectable } from "../utils/Interfaces";
 
 export class MapElement extends Phaser.Physics.Arcade.Image {
   predictive: boolean;

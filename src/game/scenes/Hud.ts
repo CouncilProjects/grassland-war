@@ -1,5 +1,5 @@
 import { SCENE_KEYS } from "../../Scene_Keys";
-import { HealthBar } from "../GameObjects/hud/healthBar";
+import { HealthBar } from "../components/hud/healthBar";
 import { Scene } from 'phaser';
 import { REGISTRY_KEYS } from "../../events/registry";
 

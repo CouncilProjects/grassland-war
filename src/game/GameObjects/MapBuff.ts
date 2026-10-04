@@ -1,7 +1,6 @@
 import * as Phaser from "phaser";
-import { EnviromentAffectable } from "./Interfaces";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
-import { use } from "matter";
+import { EnviromentAffectable } from "../utils/Interfaces";
 
 
 enum BuffType {

@@ -1,10 +1,10 @@
 import * as Phaser from "phaser";
-import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
-import { Hittable } from "./Interfaces";
+import { BOSS_EVENTS, BOSS_PAYLOADS } from "../../events/bossEvents";
 import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
-import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { TypedEventEmitter } from "../../events/typedEmmiter";
-import { BOSS_EVENT_KEY, BOSS_EVENTS, BOSS_PAYLOADS } from "../../events/bossEvents";
+import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import { Hittable } from "../utils/Interfaces";
 
 
 export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {

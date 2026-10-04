@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { NPC_ORIENTED, Orientation } from "../scenes/asset_mappings/oriantation_ani_map";
-import { Entity, EnviromentAffectable } from "./Interfaces";
-import { vecToOrientation } from "./utils";
+import { EnviromentAffectable } from "../utils/Interfaces";
+import { vecToOrientation } from "../utils/utils";
 
 
 

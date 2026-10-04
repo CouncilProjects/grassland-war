@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
-import { getRegistry, REGISTRY_KEYS, RegKey } from "../../../events/registry";
-import { MODERN_HUD_TEXT_CONFIG, } from "../utils";
+import { getRegistry, RegKey } from "../../../events/registry";
+import { MODERN_HUD_TEXT_CONFIG, } from "../../utils/utils.ts";
 
 export class HealthBar {
   private graphics: Phaser.GameObjects.Graphics;
