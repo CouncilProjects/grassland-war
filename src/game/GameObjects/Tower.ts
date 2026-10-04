@@ -1,0 +1,91 @@
+import * as Phaser from 'phaser';
+import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps';
+import { ANIMATION_KEYS } from '../scenes/asset_mappings/animation_map';
+import { EntityHealthBar } from '../components/EntityHealthBar';
+
+export class Tower extends Phaser.GameObjects.Container {
+  declare body: Phaser.Physics.Arcade.Body;
+  #spawnFunction: () => void;
+  #interval: number;
+  #towerSprite: Phaser.GameObjects.Sprite;
+
+  #health: number;
+  #isdead: boolean;
+
+  #healthBar: EntityHealthBar;
+
+
+
+  constructor(scene: Phaser.Scene, x: number, y: number, hp: number, spawnMinion: () => void) {
+    super(scene, x, y);
+    this.#spawnFunction = spawnMinion;
+    this.#interval = 0;
+    this.#health = hp;
+    this.#isdead = false;
+
+
+
+
+    this.scene.add.existing(this);
+    this.scene.physics.add.existing(this, true);
+    this.body.setSize(40, 100);
+
+    this.#towerSprite = scene.add.sprite(0, 0, ASSET_KEYS.TOWER_SHEET);
+    this.#healthBar = new EntityHealthBar(scene, -this.#towerSprite.width / 2, -(this.#towerSprite.height / 2) - 24, { max: this.#health, width: this.#towerSprite.width, color: 0xff0000 });
+    this.add([this.#towerSprite, this.#healthBar.bar]);
+    this.#towerSprite.play(ANIMATION_KEYS.TOWER.NORMAL);
+    this.#towerSprite.setFrame(Phaser.Math.Between(0, 15));
+
+
+
+    // INFO: this.bounds.x-this.body.x is the offset for x, same for y
+    this.body.setOffset(12, -18);
+
+
+
+
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
+    this.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    });
+  }
+
+
+  update(time: number, delta: number): void {
+    if (this.#isdead) return;
+
+
+
+    this.#interval -= delta;
+    if (this.#interval <= 0) {
+      this.#spawnFunction();
+      this.#interval = 6000;
+    }
+  }
+
+  public applyDamage(dam: number) {
+    this.#health -= dam;
+    this.#healthBar.newCurrent(this.#health);
+    this.checkDeath();
+  }
+
+  checkDeath() {
+    if (this.#health <= 0) {
+      this.#isdead = true;
+      console.log("Tower: " + this.#isdead);
+      this.body.enable = false;
+      this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_REPEAT, () => {
+        this.#towerSprite.play(ANIMATION_KEYS.TOWER.DESTROY);
+        this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+          this.remove(this.#healthBar.bar);
+        })
+      })
+      return;
+    }
+  }
+
+  get deathStatus() {
+    return this.#isdead;
+  }
+
+}

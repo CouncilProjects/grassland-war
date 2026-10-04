@@ -49,7 +49,11 @@ export const ANIMATION_KEYS = Object.freeze({
     FREEZE: 'freeze-buff'
   },
   FIRE: createDirectionalKeys('PLAYER_FIRE'),
-  BOSS: 'boss-animation'
+  BOSS: 'boss-animation',
+  TOWER: {
+    NORMAL: 'normal-idle-tower',
+    DESTROY: 'destroyed-tower',
+  }
 });
 
 
@@ -130,5 +134,21 @@ export const ANIMATION_ASSETS: AnimationAsset[] = [
   ...createAnimationFromRows(
     1, 1, 1, 0, ASSET_KEYS.ATTACK_SHEET, Object.values(ANIMATION_KEYS.FIRE)),
   ...createAnimationFromRows(
-    1, 9, 5, 0, ASSET_KEYS.BOSS_SHEET, [ANIMATION_KEYS.BOSS])
+    1, 9, 5, 0, ASSET_KEYS.BOSS_SHEET, [ANIMATION_KEYS.BOSS]),
+  {
+    key: ANIMATION_KEYS.TOWER.NORMAL,
+    frameRate: 6,
+    repeat: -1,
+    source: ASSET_KEYS.TOWER_SHEET,
+    start: 0,
+    end: 15
+  },
+  {
+    key: ANIMATION_KEYS.TOWER.DESTROY,
+    frameRate: 6,
+    repeat: 0,
+    source: ASSET_KEYS.TOWER_SHEET,
+    start: 16,
+    end: 25
+  }
 ];
