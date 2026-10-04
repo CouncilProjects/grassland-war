@@ -10,7 +10,7 @@ enum BuffType {
   SPEED
 }
 
-export class MapBuff extends Phaser.GameObjects.Sprite {
+export class MapBuff extends Phaser.Physics.Arcade.Sprite {
   private effect: (a: EnviromentAffectable) => void;
 
   private uses: number;
@@ -24,6 +24,7 @@ export class MapBuff extends Phaser.GameObjects.Sprite {
     this.uses = uses;
     this.buffType = btype;
     scene.add.existing(this);
+    scene.physics.add.existing(this);
   }
 
   applyEffect(a: EnviromentAffectable[]) {
@@ -39,7 +40,6 @@ export class MapBuff extends Phaser.GameObjects.Sprite {
     if (this.uses <= 0) {
       this.destroy();
     }
-
   }
 }
 
@@ -70,4 +70,11 @@ export function makeFreezeBuff(scene: Phaser.Scene, x: number, y: number) {
     },
     ANIMATION_KEYS.BUFF.FREEZE
   )
+}
+
+const allArray = [makeHealBuff, makeFreezeBuff, makeSpeedBuff];
+
+export function randomBuff(scene: Phaser.Scene, x: number, y: number) {
+  let index = Phaser.Math.Between(0, allArray.length - 1);
+  return allArray[index](scene, x, y);
 }

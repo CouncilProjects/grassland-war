@@ -128,4 +128,18 @@ export function spawnWithParticle(scene: Phaser.Scene, x: number, y: number, del
   })
 }
 
+// finds the item, and replaces it with the last item before using pop
+export function removeFast<T>(item: T, array: T[]) {
+  let index = array.indexOf(item);
+  let lastIndex = array.length - 1;
 
+  if (index === -1) {
+    return false;
+  }
+
+  if (index != lastIndex) {
+    array[index] = array[lastIndex];
+  }
+
+  array.pop();
+}

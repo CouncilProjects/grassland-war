@@ -6,25 +6,22 @@ import { vecToOrientation } from "./utils";
 
 
 
-export class Npc extends Phaser.GameObjects.Sprite implements Entity, EnviromentAffectable {
+export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
 
-  public hitBox: Phaser.Geom.Rectangle;
 
   private speed: number;
   private health: number;
   private oriantation: Orientation;
-  private debugGraphics: Phaser.GameObjects.Graphics;
 
   private attackCD: number;
 
   private direction: Phaser.Math.Vector2;
 
-  public debug: boolean;
 
-  #target: Phaser.Geom.Rectangle;
+  #target: Phaser.Types.Math.Vector2Like;
 
 
-  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, target: Phaser.Geom.Rectangle) {
+  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, target: Phaser.Types.Math.Vector2Like) {
     super(scene, x, y, texture);
     this.speed = 30;
     this.health = 1;
@@ -34,19 +31,25 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
     this.direction = new Phaser.Math.Vector2(0, 0);
     this.depth = 1;
     this.attackCD = 0;
-    this.debugGraphics = scene.add.graphics({ lineStyle: { alpha: 1, width: 2, color: 0x0000ff } })
-    this.updateHitbox();
+
+
+
+
     scene.add.existing(this);
+    scene.physics.add.existing(this);
+    this.body?.setSize(16, 16);
+    this.body?.setOffset(4, 8);
+    this.scene.physics.moveToObject(this, this.#target, this.speed);
+
+
   }
 
   destroy(fromScene?: boolean): void {
-    if (this.debugGraphics) {
-      this.debugGraphics.destroy();
-    }
+
     super.destroy();
   }
 
-  set target(tar: Phaser.Geom.Rectangle) {
+  set target(tar: Phaser.Types.Math.Vector2Like) {
     this.#target = tar;
   }
 
@@ -58,19 +61,22 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
     this.attackCD = 2000;
   }
 
-
-  performUpdate(delta: number, input?: Phaser.Math.Vector2, attackCommand?: boolean): void {
-    this.findDirection();
+  protected preUpdate(time: number, delta: number): void {
+    super.preUpdate(time, delta);
     this.attackCD = Math.max(0, this.attackCD - delta);
+    this.findDirection();
     this.setOriantation();
     this.handleAnimation();
-    this.performMovement(delta);
 
-    if (this.debug) {
-      this.debugGraphics.clear();
-      this.debugGraphics.strokeRect(this.hitBox.x, this.hitBox.y, this.hitBox.width, this.hitBox.height);
+    if (this.attackCD == 0 && Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
+      this.scene.physics.moveToObject(this, this.#target, this.speed);
+    } else {
+      this.body?.stop();
     }
   }
+
+
+
 
   private handleAnimation() {
     const set = NPC_ORIENTED[this.oriantation];
@@ -80,9 +86,10 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
   }
 
   private findDirection() {
-    let bounds = this.hitBox;
-    let diffx = this.#target.x - bounds.x;
-    let diffy = this.#target.y - bounds.y;
+    let vel = this.body?.velocity;
+    let diffx = vel?.x ?? 0;
+    let diffy = vel?.y ?? 0;
+
 
     //NOTE: this is to remove jitter in subpixel movements, also knows as 'deadzone'
     if (Math.abs(diffx) < 0.9) {
@@ -98,23 +105,6 @@ export class Npc extends Phaser.GameObjects.Sprite implements Entity, Enviroment
 
   private setOriantation() {
     this.oriantation = vecToOrientation(this.direction, this.oriantation);
-  }
-
-  private performMovement(delta: number) {
-    this.x = this.x + this.direction.x * this.speed * (delta / 1000);
-    this.y = this.y + this.direction.y * this.speed * (delta / 1000);
-    this.updateHitbox();
-  }
-
-  private updateHitbox() {
-    //NOTE: 24x24 frame, with 16x16 icon with 0px spacing from the bottom and ~4 spacing from the top.
-    //that gives, 24-16 = 8, 8/2 = 4 so the top-left corner needs to move by 4, and the Y by an addition 4 for the top space.
-    let rect = Phaser.Geom.Rectangle.Clone(this.getBounds());
-    rect.width = 16;
-    rect.height = 16;
-    rect.x += 4;
-    rect.y += 8;
-    this.hitBox = rect;
   }
 
   applyDamage(damage: number, onDeath: () => void): void {
