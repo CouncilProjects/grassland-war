@@ -13,10 +13,14 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
   public events = new TypedEventEmitter<BOSS_PAYLOADS>();
 
+
+
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, ASSET_KEYS.BOSS_SHEET);
 
     this.health = 20;
+
+
 
 
 
@@ -35,6 +39,7 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: 20 });
 
+
     if (this.health == 15 || this.health == 19) {
       this.play(ANIMATION_KEYS.BOSS);
       this.once('animationcomplete', () => {
@@ -45,6 +50,7 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
       this.play(ANIMATION_KEYS.BOSS);
       this.once('animationcomplete', () => {
         this.setFrame(0);
+        this.events.emit(BOSS_EVENTS.SUMMON_FROM_LOCATION, null);
         this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
       })
     } else if (this.health == 5) {
@@ -55,6 +61,12 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
         this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 10 + Phaser.Math.Between(0, 4) });
       })
     }
+
+
+
+
+
+
 
 
     if (this.health <= 0) {
