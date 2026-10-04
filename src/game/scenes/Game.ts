@@ -33,6 +33,7 @@ export class Game extends Scene {
   #playerAttackZone: Phaser.Physics.Arcade.Image;
   #input: InputManager;
   #boss: BossGate;
+  #boss_npcSpwanTimer: Time.TimerEvent;
   #isGameOver: boolean;
 
 
@@ -46,6 +47,12 @@ export class Game extends Scene {
     let screenW = this.scale.width;
     let screenH = this.scale.height;
     this.add.image(screenW / 2, screenH / 2, ASSET_KEYS.GRASS);
+
+    this.#npcs = [];
+    this.#enviroment.gravel = [];
+    this.#enviroment.lava = [];
+    this.#buffs = [];
+
 
     this.#boss = new BossGate(this, screenW / 2, screenH / 2);
 
@@ -227,6 +234,20 @@ export class Game extends Scene {
       );
     });
 
+
+    this.#boss.events.on(BOSS_EVENTS.SUMMON_FROM_LOCATION, () => {
+      this.#boss_npcSpwanTimer = this.time.addEvent({
+        delay: this.NPC_INTERVAL,
+        loop: true,
+        callback: () => {
+          spawnWithParticle(this, this.#boss.x, this.#boss.y, this.NPC_SUMMON_TIME, (x, y) => {
+            this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+          })
+        }
+      });
+
+    })
+
     this.#boss.events.on(BOSS_EVENTS.TELEPORT_PLAYER, () => {
       spawnWithoutOverlap(
         (x, y) => {
@@ -268,39 +289,31 @@ export class Game extends Scene {
   }
 
 
+
   handleGameOver(message?: string) {
     this.#isGameOver = true;
-    this.#npcSpwanTimer.remove();
-    this.#buffSpawnTimer.remove();
-    this.#player.body?.stop();
 
+    const text = this.add.text(this.scale.width / 2, this.scale.height / 2, message ?? "Game over")
+      .setOrigin(0.5)
+      .setDepth(5);
 
+    const text2 = this.add.text(this.scale.width / 2, this.scale.height / 2 + text.height, "Press Q to restart")
+      .setOrigin(0.5)
+      .setDepth(5);
 
-    let text = this.add.text(this.scale.width / 2, this.scale.height / 2, message ?? "Game over").setOrigin(0.5);
-    text.setDepth(5);
+    // Global event listener attached to keyboard manager
+    // HACK: this is needed to i can still get the Q key after scene pause.
+    const restartListener = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "q") {
+        // Clean up window/manager listener before restarting
+        window.removeEventListener("keydown", restartListener);
 
-    let text2 = this.add.text(this.scale.width / 2, this.scale.height / 2 + text.height, "Press Q to restart").setOrigin(0.5);
-    text2.setDepth(5);
-    this.input.keyboard?.once("keydown-Q", () => {
-      for (let npc of this.#npcs) {
-        npc.destroy();
+        this.scene.restart();
       }
+    };
 
-      this.#npcs = [];
+    window.addEventListener("keydown", restartListener);
 
-      for (let lava of this.#enviroment.lava) {
-        lava.destroy();
-      }
-
-      this.#enviroment.lava = [];
-      for (let gra of this.#enviroment.gravel) {
-        gra.destroy();
-      }
-
-      this.#enviroment.gravel = [];
-
-      this.#player.destroy();
-      this.scene.restart();
-    })
+    this.scene.pause();
   }
 }
