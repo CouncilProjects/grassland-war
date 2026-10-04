@@ -7,7 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-./src/game/scenes/testScene.ts
+src/game/scenes/testScene.ts
 
 node_modules
 dist
