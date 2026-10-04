@@ -64,39 +64,28 @@ export class Game extends Scene {
 
     let bossArea = new Geom.Rectangle(screenW / 2, screenH / 2, 100, 100);
 
-    this.#towers.push(...[
-      new Tower(this, 20, 100, 4, () => {
-        spawnWithParticle(this, 20, 100, 1000, (x, y) => {
-          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
-        })
-      }),
 
-      new Tower(this, screenW - 20, screenH - 50, 4, () => {
-        spawnWithParticle(this, screenW - 20, screenH - 50, 1000, (x, y) => {
-          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
-        })
-      }),
+    spawnWithoutOverlap(
+      (x, y) => {
+        this.#towers.push(new Tower(this, x, y, 4, () => {
+          spawnWithParticle(this, x, y, 1000, (x, y) => {
+            this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+          })
+        }));
+      }, [], 100, 4, { miny: 100, minx: 20, maxx: screenW - 20, maxy: screenH - 50 }
+    );
 
-      new Tower(this, 20, screenH - 50, 4, () => {
-        spawnWithParticle(this, 20, screenH - 50, 1000, (x, y) => {
-          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
-        })
-      }),
-
-      new Tower(this, screenW - 20, 100, 4, () => {
-        spawnWithParticle(this, screenW - 20, 100, 1000, (x, y) => {
-          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
-        })
-      })
-    ])
 
 
     spawnWithoutOverlap(
       (x, y) => {
         this.#enviroment.lava.push(makeLava(this, x, y));
-      }, [
-      bossArea
-    ], 100, this.LAVA_COUNT, { miny: 100, minx: 100, maxx: screenW - 100, maxy: screenH - 100 }
+      },
+      [
+        ...this.#towers.map((tower) => tower.getBounds()),
+        bossArea
+      ]
+      , 100, this.LAVA_COUNT, { miny: 100, minx: 100, maxx: screenW - 100, maxy: screenH - 100, strict: true }
     );
 
     spawnWithoutOverlap(
