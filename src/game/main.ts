@@ -18,6 +18,7 @@ const config: Types.Core.GameConfig = {
   },
   scene: [
     PreloadScene,
+    TestScene,
     MainGame,
     HUD
   ],

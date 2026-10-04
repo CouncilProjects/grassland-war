@@ -1,4 +1,4 @@
-import { Scene, Time } from 'phaser';
+import { Geom, Scene, Time } from 'phaser';
 import { SCENE_KEYS } from '../../Scene_Keys';
 import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
@@ -11,6 +11,8 @@ import { FIRE_ORIENTED } from './asset_mappings/oriantation_ani_map';
 import { InputManager } from '../GameObjects/InputManager';
 import { BossGate } from '../GameObjects/BossGate';
 import { BOSS_EVENTS } from '../../events/bossEvents';
+import { Tower } from '../GameObjects/Tower';
+import { getRegistry, REGISTRY_KEYS } from '../../events/registry';
 
 
 
@@ -36,6 +38,8 @@ export class Game extends Scene {
   #boss_npcSpwanTimer: Time.TimerEvent;
   #isGameOver: boolean;
 
+  #towers: Tower[] = [];
+
 
 
   constructor() {
@@ -54,13 +58,44 @@ export class Game extends Scene {
     this.#buffs = [];
 
 
-    this.#boss = new BossGate(this, screenW / 2, screenH / 2);
+    //    //
+
+    // INFO: We dont want lave etc on where the boss will be, so we make a "proxy" rectangle
+
+    let bossArea = new Geom.Rectangle(screenW / 2, screenH / 2, 100, 100);
+
+    this.#towers.push(...[
+      new Tower(this, 20, 100, 4, () => {
+        spawnWithParticle(this, 20, 100, 1000, (x, y) => {
+          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+        })
+      }),
+
+      new Tower(this, screenW - 20, screenH - 50, 4, () => {
+        spawnWithParticle(this, screenW - 20, screenH - 50, 1000, (x, y) => {
+          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+        })
+      }),
+
+      new Tower(this, 20, screenH - 50, 4, () => {
+        spawnWithParticle(this, 20, screenH - 50, 1000, (x, y) => {
+          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+        })
+      }),
+
+      new Tower(this, screenW - 20, 100, 4, () => {
+        spawnWithParticle(this, screenW - 20, 100, 1000, (x, y) => {
+          this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+        })
+      })
+    ])
+
 
     spawnWithoutOverlap(
       (x, y) => {
         this.#enviroment.lava.push(makeLava(this, x, y));
       }, [
-      this.#boss.getBounds()
+      bossArea
     ], 100, this.LAVA_COUNT, { miny: 100, minx: 100, maxx: screenW - 100, maxy: screenH - 100 }
     );
 
@@ -70,7 +105,7 @@ export class Game extends Scene {
       },
       [
         ...this.#enviroment.lava.map((lav) => lav.getBounds()),
-        this.#boss.getBounds()
+        bossArea
       ],
       100,
       this.GRAVEL_COUNT,
@@ -84,7 +119,7 @@ export class Game extends Scene {
       [
         ...this.#enviroment.lava.map((lav) => lav.getBounds()),
         ...this.#enviroment.gravel.map((gra) => gra.getBounds()),
-        this.#boss.getBounds()
+        bossArea
       ],
       24,
       1,
@@ -113,34 +148,7 @@ export class Game extends Scene {
           },
           [
             ...this.#enviroment.lava.map((lav) => lav.getBounds()),
-            this.#boss.getBounds()
-          ],
-          24,
-          1,
-          {
-            minx: 24,
-            miny: 24,
-            maxx: screenW - 24,
-            maxy: screenH - 24,
-            always: true,
-            strict: true
-          }
-        );
-      }
-    });
-
-    this.#npcSpwanTimer = this.time.addEvent({
-      delay: this.NPC_INTERVAL,
-      loop: true,
-      callback: () => {
-        spawnWithoutOverlap(
-          (x, y) => {
-            spawnWithParticle(this, x, y, this.NPC_SUMMON_TIME, (x, y) => {
-              this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
-            })
-          },
-          [
-            //let npcs spawn anywhere 
+            bossArea
           ],
           24,
           1,
@@ -163,6 +171,8 @@ export class Game extends Scene {
 
     this.physics.add.collider(this.#enviroment.lava, this.#player);
 
+    this.physics.add.collider(this.#towers, this.#player);
+
     this.physics.add.overlap(this.#enviroment.gravel, this.#player, (gravel, player) => {
       (gravel as MapElement).applyEffect(this.#player);
     })
@@ -177,7 +187,6 @@ export class Game extends Scene {
 
     this.physics.add.overlap(this.#npcs, this.#player, (obj1, obj2) => {
       let npc = obj1 as Npc;
-      let player = obj2 as Player;
       if (npc.canAttack()) {
         this.#player.applyDamage(-1, () => { this.handleGameOver() });
         npc.didAttack();
@@ -190,12 +199,21 @@ export class Game extends Scene {
       removeFast(npc, this.#npcs);
     })
 
-    this.physics.add.collider(this.#player, this.#boss);
-
-    this.physics.add.overlap(this.#playerAttackZone, this.#boss, (obj1, obj2) => {
-      let boss = obj2 as BossGate;
-      boss.applyDamage(1, () => { this.handleGameOver("You win") });
+    this.physics.add.overlap(this.#playerAttackZone, this.#towers, (obj1, obj2) => {
+      let tower = obj2 as Tower;
+      tower.applyDamage(1);
+      console.log(tower.deathStatus);
+      if (tower.deathStatus) {
+        let alive = this.#towers.filter((val) => !val.deathStatus).length;
+        console.log(alive);
+        if (alive <= 0) {
+          this.enterBossStage();
+        }
+      }
     })
+
+
+
 
 
     // NOTE: getting events. 
@@ -209,6 +227,56 @@ export class Game extends Scene {
 
     this.#player.events.on(PLAYER_EVENTS.DEACTIVATE_DAMAGE, () => {
       this.#playerAttackZone.disableBody(true, true);
+    });
+
+
+    this.scene.launch(SCENE_KEYS.HUD);
+    this.#isGameOver = false;
+  }
+
+
+
+  update(time: number, delta: number): void {
+    if (this.#isGameOver) return;
+
+
+    let input = this.#input.getInput();
+    this.#player.performUpdate(delta, input.movement, input.attack);
+
+    if (this.#playerAttackZone.body?.enable) {
+      this.#playerAttackZone.body.enable = false;
+    }
+  }
+
+  enterBossStage() {
+    console.log("called");
+    this.#boss = new BossGate(this, this.scale.width / 2, this.scale.height / 2);
+
+    this.#npcSpwanTimer = this.time.addEvent({
+      delay: this.NPC_INTERVAL,
+      loop: true,
+      callback: () => {
+        spawnWithoutOverlap(
+          (x, y) => {
+            spawnWithParticle(this, x, y, this.NPC_SUMMON_TIME, (x, y) => {
+              this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+            })
+          },
+          [
+            //let npcs spawn anywhere 
+          ],
+          24,
+          1,
+          {
+            minx: 24,
+            miny: 24,
+            maxx: this.scale.width - 24,
+            maxy: this.scale.height - 24,
+            always: true,
+            strict: true
+          }
+        );
+      }
     });
 
     this.#boss.events.on(BOSS_EVENTS.SUMMON_MINNION, (args) => {
@@ -226,8 +294,8 @@ export class Game extends Scene {
         {
           minx: 24,
           miny: 24,
-          maxx: screenW - 24,
-          maxy: screenH - 24,
+          maxx: this.scale.width - 24,
+          maxy: this.scale.height - 24,
           always: true,
           strict: true
         }
@@ -263,29 +331,22 @@ export class Game extends Scene {
         {
           minx: 24,
           miny: 24,
-          maxx: screenW - 24,
-          maxy: screenH - 24,
+          maxx: this.scale.width - 24,
+          maxy: this.scale.height - 24,
           always: true,
           strict: true
         }
       );
     })
 
-    this.scene.launch(SCENE_KEYS.HUD);
-    this.#isGameOver = false;
-  }
+    this.physics.add.collider(this.#player, this.#boss);
+
+    this.physics.add.overlap(this.#playerAttackZone, this.#boss, (obj1, obj2) => {
+      let boss = obj2 as BossGate;
+      boss.applyDamage(1, () => { this.handleGameOver("You win") });
+    })
 
 
-
-  update(time: number, delta: number): void {
-    if (this.#isGameOver) return;
-    console.log(this.#npcs.length);
-    let input = this.#input.getInput();
-    this.#player.performUpdate(delta, input.movement, input.attack);
-
-    if (this.#playerAttackZone.body?.enable) {
-      this.#playerAttackZone.body.enable = false;
-    }
   }
 
 
