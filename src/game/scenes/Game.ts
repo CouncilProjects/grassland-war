@@ -68,9 +68,10 @@ export class Game extends Scene {
 
     this.#npcGroup = new GameObjects.Group(this, [], {
       classType: Npc,
-      key: ASSET_KEYS.NPC_WALK_ANI_SHEET,
       defaultFrame: 0,
-      maxSize: -1
+      maxSize: -1,
+      //INFO: if using key phaser automatically populates the group, using defaultKye just means it will use that texture when the time comes.
+      defaultKey: ASSET_KEYS.NPC_WALK_ANI_SHEET
     })
 
 
