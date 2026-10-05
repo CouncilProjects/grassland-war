@@ -12,7 +12,7 @@ import { InputManager } from '../components/InputManager';
 import { BossGate } from '../GameObjects/BossGate';
 import { BOSS_EVENTS } from '../../events/bossEvents';
 import { Tower } from '../GameObjects/Tower';
-import { getRegistry, REGISTRY_KEYS } from '../../events/registry';
+import { getRegistry, REGISTRY_KEYS, setRegistry } from '../../events/registry';
 
 
 
@@ -212,7 +212,7 @@ export class Game extends Scene {
       console.log(tower.deathStatus);
       if (tower.deathStatus) {
         let alive = this.#towers.filter((val) => !val.deathStatus).length;
-        console.log(alive);
+        console.log("Alive count:" + alive);
         if (alive <= 0) {
           this.enterBossStage();
         }
@@ -256,7 +256,7 @@ export class Game extends Scene {
   }
 
   enterBossStage() {
-    console.log("called");
+    console.log("ENTERING BOSS STAGE");
     this.#boss = new BossGate(this, this.scale.width / 2, this.scale.height / 2);
 
     this.#npcSpwanTimer = this.time.addEvent({
@@ -360,6 +360,9 @@ export class Game extends Scene {
 
   handleGameOver(message?: string) {
     this.#isGameOver = true;
+
+
+    this.registry.remove(REGISTRY_KEYS.BOSS_HP);
 
     const text = this.add.text(this.scale.width / 2, this.scale.height / 2, message ?? "Game over")
       .setOrigin(0.5)

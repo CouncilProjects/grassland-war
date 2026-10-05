@@ -58,7 +58,7 @@ export class HealthBar {
 
     // https://docs.phaser.io/api-documentation/event/data-events#change_data
     scene.registry.events.on(`changedata-${lookKey}`, (parent, value, previousValue) => {
-      console.log("hiii");
+
       let difference = this.current - value.hp;
       this.max = value.max;
       this.current = value.hp;
