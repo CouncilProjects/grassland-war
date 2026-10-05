@@ -72,12 +72,11 @@ export class Tower extends Phaser.GameObjects.Container {
   checkDeath() {
     if (this.#health <= 0) {
       this.#isdead = true;
-      console.log("Tower: " + this.#isdead);
-      this.body.enable = false;
+      this.remove(this.#healthBar.bar);
       this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_REPEAT, () => {
         this.#towerSprite.play(ANIMATION_KEYS.TOWER.DESTROY);
         this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-          this.remove(this.#healthBar.bar);
+          this.body.enable = false;
         })
       })
       return;
