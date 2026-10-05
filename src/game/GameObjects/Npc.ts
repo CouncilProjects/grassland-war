@@ -17,31 +17,54 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffec
 
   private direction: Phaser.Math.Vector2;
 
+  private init: boolean;
+
 
   #target: Phaser.Types.Math.Vector2Like;
 
+  declare body: Phaser.Physics.Arcade.Body;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, target: Phaser.Types.Math.Vector2Like) {
+
+  constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
     this.speed = 30;
     this.health = 1;
     this.oriantation = "BOTTOM";
     this.play(NPC_ORIENTED["BOTTOM"].walk);
-    this.#target = target;
     this.direction = new Phaser.Math.Vector2(0, 0);
     this.depth = 1;
     this.attackCD = 0;
+    this.init = false;
+
+    console.log("created new");
 
 
 
 
-    scene.add.existing(this);
+    // automatically added to the scene via group scene.add.existing(this);
     scene.physics.add.existing(this);
     this.body?.setSize(16, 16);
     this.body?.setOffset(4, 8);
-    this.scene.physics.moveToObject(this, this.#target, this.speed);
+  }
 
+  public activate(x: number, y: number, target: Phaser.Types.Math.Vector2Like) {
+    this.x = x;
+    this.y = y;
+    this.body.reset(x, y);
+    this.active = true;
+    this.visible = true;
+    this.body.enable = true;
+    this.#target = target;
+    this.health = 1;
+    this.attackCD = 0;
+    this.init = true;
+  }
 
+  public deactivate() {
+    this.body.enable = false;
+    this.visible = false;
+    this.active = false;
+    this.init = false;
   }
 
   destroy(fromScene?: boolean): void {
@@ -62,6 +85,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffec
   }
 
   protected preUpdate(time: number, delta: number): void {
+    if (!this.init) return;
     super.preUpdate(time, delta);
     this.attackCD = Math.max(0, this.attackCD - delta);
     this.findDirection();

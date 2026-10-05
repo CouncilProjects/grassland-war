@@ -1,4 +1,4 @@
-import { Geom, Scene, Time } from 'phaser';
+import { Geom, Scene, Time, GameObjects } from 'phaser';
 import { SCENE_KEYS } from '../../Scene_Keys';
 import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
@@ -28,6 +28,9 @@ export class Game extends Scene {
 
   #enviroment: { lava: MapElement[], gravel: MapElement[] } = { lava: [], gravel: [] };
   #npcs: Npc[] = [];
+
+  #npcGroup: GameObjects.Group;
+
   #npcSpwanTimer: Time.TimerEvent;
   #buffs: MapBuff[] = [];
   #buffSpawnTimer: Time.TimerEvent;
@@ -39,6 +42,12 @@ export class Game extends Scene {
   #isGameOver: boolean;
 
   #towers: Tower[] = [];
+
+  makeNpc = (x: number, y: number) => {
+    const npc = this.#npcGroup.get(x, y) as Npc;
+    npc.activate(x, y, this.#player);
+  }
+
 
 
 
@@ -57,6 +66,14 @@ export class Game extends Scene {
     this.#enviroment.lava = [];
     this.#buffs = [];
 
+    this.#npcGroup = new GameObjects.Group(this, [], {
+      classType: Npc,
+      key: ASSET_KEYS.NPC_WALK_ANI_SHEET,
+      defaultFrame: 0,
+      maxSize: -1
+    })
+
+
 
     //    //
 
@@ -69,7 +86,7 @@ export class Game extends Scene {
       (x, y) => {
         this.#towers.push(new Tower(this, x, y, 4, () => {
           spawnWithParticle(this, x, y, 1000, (x, y) => {
-            this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+            this.makeNpc(x, y);
           })
         }));
       }, [], 100, 4, { miny: 100, minx: 20, maxx: screenW - 20, maxy: screenH - 50 }
@@ -169,12 +186,14 @@ export class Game extends Scene {
     this.physics.add.collider(this.#buffs, this.#player, (buff, player) => {
       (buff as MapBuff).applyEffect(
         (buff as MapBuff).buffType == "FREEZE"
-          ? this.#npcs
+          ? this.#npcGroup.getChildren() as Npc[]
           : [this.#player]
       )
     });
 
-    this.physics.add.overlap(this.#npcs, this.#player, (obj1, obj2) => {
+
+
+    this.physics.add.overlap(this.#npcGroup, this.#player, (obj1, obj2) => {
       let npc = obj1 as Npc;
       if (npc.canAttack()) {
         this.#player.applyDamage(-1, () => { this.handleGameOver() });
@@ -182,10 +201,9 @@ export class Game extends Scene {
       }
     });
 
-    this.physics.add.overlap(this.#playerAttackZone, this.#npcs, (obj1, obj2) => {
+    this.physics.add.overlap(this.#playerAttackZone, this.#npcGroup, (obj1, obj2) => {
       let npc = obj2 as Npc;
-      npc.destroy();
-      removeFast(npc, this.#npcs);
+      npc.deactivate();
     })
 
     this.physics.add.overlap(this.#playerAttackZone, this.#towers, (obj1, obj2) => {
@@ -248,7 +266,7 @@ export class Game extends Scene {
         spawnWithoutOverlap(
           (x, y) => {
             spawnWithParticle(this, x, y, this.NPC_SUMMON_TIME, (x, y) => {
-              this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+              this.makeNpc(x, y);
             })
           },
           [
@@ -272,7 +290,7 @@ export class Game extends Scene {
       spawnWithoutOverlap(
         (x, y) => {
           spawnWithParticle(this, x, y, 200, (x, y) => {
-            this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+            this.makeNpc(x, y);
           })
         },
         [
@@ -298,7 +316,7 @@ export class Game extends Scene {
         loop: true,
         callback: () => {
           spawnWithParticle(this, this.#boss.x, this.#boss.y, this.NPC_SUMMON_TIME, (x, y) => {
-            this.#npcs.push(new Npc(this, x, y, ASSET_KEYS.NPC_WALK_ANI_SHEET, this.#player));
+            this.makeNpc(x, y);
           })
         }
       });
