@@ -65,6 +65,7 @@ export class Game extends Scene {
     this.#enviroment.gravel = [];
     this.#enviroment.lava = [];
     this.#buffs = [];
+    this.#towers = [];
 
     this.#npcGroup = new GameObjects.Group(this, [], {
       classType: Npc,
