@@ -42,6 +42,7 @@ export const ANIMATION_KEYS = Object.freeze({
   },
   NPC: {
     WALK: createDirectionalKeys('NPC_WALK'),
+    ATTACK: 'npc_attack'
   },
   BUFF: {
     HEAL: "heal-buff",
@@ -150,5 +151,13 @@ export const ANIMATION_ASSETS: AnimationAsset[] = [
     source: ASSET_KEYS.TOWER_SHEET,
     start: 16,
     end: 25
+  },
+  {
+    key: ANIMATION_KEYS.NPC.ATTACK,
+    frameRate: 10,
+    repeat: 0,
+    source: ASSET_KEYS.EXPLOSION,
+    start: 0,
+    end: 4
   }
 ];

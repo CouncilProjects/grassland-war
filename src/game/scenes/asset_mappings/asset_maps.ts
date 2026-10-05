@@ -12,7 +12,9 @@ export const ASSET_KEYS = Object.freeze({
   BUFF_ANIMATION_SHEET: 'buff-sheet',
   ATTACK_SHEET: 'attack-sheet',
   BOSS_SHEET: 'boss-sheet',
-  TOWER_SHEET: 'tower-sheet'
+  TOWER_SHEET: 'tower-sheet',
+
+  EXPLOSION: 'npc-explod-attack'
 });
 
 
@@ -96,6 +98,14 @@ export const SPRITESHEETS: spriteSheetAsset[] = [
     path: '/assets/sprites/spawntower.png',
     fh: 100,
     fw: 40,
+    margin: 4,
+    spacing: 4
+  },
+  {
+    key: ASSET_KEYS.EXPLOSION,
+    path: 'assets/sprites/explosion.png',
+    fh: 24,
+    fw: 24,
     margin: 4,
     spacing: 4
   }

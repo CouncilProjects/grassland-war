@@ -2,11 +2,13 @@ import * as Phaser from "phaser";
 import { NPC_ORIENTED, Orientation } from "../scenes/asset_mappings/oriantation_ani_map";
 import { EnviromentAffectable } from "../utils/Interfaces";
 import { vecToOrientation } from "../utils/utils";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 
 
 
 
-export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
+export class Npc extends Phaser.GameObjects.Container implements EnviromentAffectable {
 
 
   private speed: number;
@@ -24,27 +26,49 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffec
 
   declare body: Phaser.Physics.Arcade.Body;
 
+  #npcSprite: Phaser.GameObjects.Sprite;
+  #explodingSprite: Phaser.GameObjects.Sprite;
+
+
+
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
-    super(scene, x, y, texture);
+    super(scene, x, y);
     this.speed = 30;
     this.health = 1;
     this.oriantation = "BOTTOM";
-    this.play(NPC_ORIENTED["BOTTOM"].walk);
+
+    this.#npcSprite = scene.add.sprite(0, 0, texture);
+    this.#explodingSprite = scene.add.sprite(0, 0, ASSET_KEYS.EXPLOSION);
+    this.#explodingSprite.visible = false;
+    this.#explodingSprite.scale = 1.5;
+    this.#npcSprite.play(NPC_ORIENTED["BOTTOM"].walk);
     this.direction = new Phaser.Math.Vector2(0, 0);
     this.depth = 1;
     this.attackCD = 0;
     this.init = false;
 
-    console.log("created new");
 
 
 
 
     // automatically added to the scene via group scene.add.existing(this);
     scene.physics.add.existing(this);
+
+    this.add([this.#npcSprite, this.#explodingSprite]);
     this.body?.setSize(16, 16);
-    this.body?.setOffset(4, 8);
+
+    //NOTE: the sprite, starts of 0,0 of the container, same for the physics body.
+    // because sprites has itself and origin of 0.5 it means that the sprite point 12,12 is on top of 0,0 of the container.
+    // so the top left corner of the physics body is at 12,12 of the sprite, in a 24x24 frame, the 16x16 sprite has 4px space from the left and 8px from the top. 
+    // So we need to place the body top left, to 4,8 so offsetX =  4-12, offsetY = 8-12
+    this.body?.setOffset(-8, -4);
+
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
+    this.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    });
+
   }
 
   public activate(x: number, y: number, target: Phaser.Types.Math.Vector2Like) {
@@ -82,11 +106,15 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffec
 
   didAttack() {
     this.attackCD = 2000;
+    this.#explodingSprite.visible = true;
+    this.#explodingSprite.play(ANIMATION_KEYS.NPC.ATTACK);
+    this.#explodingSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+      this.#explodingSprite.visible = false;
+    })
   }
 
-  protected preUpdate(time: number, delta: number): void {
+  update(time: number, delta: number): void {
     if (!this.init) return;
-    super.preUpdate(time, delta);
     this.attackCD = Math.max(0, this.attackCD - delta);
     this.findDirection();
     this.setOriantation();
@@ -105,8 +133,8 @@ export class Npc extends Phaser.Physics.Arcade.Sprite implements EnviromentAffec
   private handleAnimation() {
     const set = NPC_ORIENTED[this.oriantation];
 
-    this.play(set.walk, true);
-    this.flipX = set.flipX;
+    this.#npcSprite.play(set.walk, true);
+    this.#npcSprite.flipX = set.flipX;
   }
 
   private findDirection() {
