@@ -20,7 +20,7 @@ export class InputManager {
   joyThumb: GameObjects.Image;
   activePointer: Input.Pointer | null;
 
-  attackButton: GameObjects.Rectangle;
+  attackButton: GameObjects.Arc;
 
   joyLook = {
     up: false,
@@ -73,27 +73,52 @@ export class InputManager {
   dragDetection(pointer: Input.Pointer) {
     if (!this.activePointer || pointer.id != this.activePointer.id) return;
 
-    let deltax = pointer.x - this.joyBase.x;
-    let deltay = pointer.y - this.joyBase.y;
+    let deltax = this.activePointer.x - this.joyBase.x;
+    let deltay = this.activePointer.y - this.joyBase.y;
 
-    //deadzone check
-    if (deltax < 20 && deltax > -20) {
-      deltax = 0;
+    let deadzone = 15;
+
+    let distance = Math.hypot(deltax, deltay); // sqrt(a^2+b^2)
+    let maxRad = this.joyBase.displayWidth / 2;
+
+    // deadzone, no movement
+    if (distance <= deadzone) {
+      this.joyLook = {
+        down: false,
+        up: false,
+        right: false,
+        left: false
+      };
+      this.joyThumb.setPosition(this.joyBase.x, this.joyBase.y);
+      return;
     }
 
-    if (deltay < 20 && deltay > -20) {
-      deltay = 0;
-    }
+    // place thumb;
+
+    let angle = Math.atan2(deltay, deltax);
+    let maximumDistance = Math.min(distance, maxRad);
+
+    this.joyThumb.x = this.joyBase.x + Math.cos(angle) * maximumDistance;
+    this.joyThumb.y = this.joyBase.y + Math.sin(angle) * maximumDistance;
+
+    let degrees = angle * (180 / Math.PI);
+
+    // Now the area will be sliced into 8 sectors. 
+    // each covering 45 degrees, we will place a 22.5 degree offset so they "share the middle"
+
+    let sector = Math.floor((degrees + 22.5 + 360) % 360 / 45);
+    console.log(sector);
+
+
 
     this.joyLook = {
-      down: deltay > 0,
-      up: deltay < 0,
-      right: deltax > 0,
-      left: deltax < 0
+      right: sector === 0 || sector === 1 || sector === 7,
+      down: sector === 1 || sector === 2 || sector === 3,
+      left: sector === 3 || sector === 4 || sector === 5,
+      up: sector === 5 || sector === 6 || sector === 7
     };
 
-    this.joyThumb.x = this.joyBase.x + phaserMath.Clamp(deltax, -this.joyBase.width * 0.2 / 2, this.joyBase.width * 0.2 / 2);
-    this.joyThumb.y = this.joyBase.y + phaserMath.Clamp(deltay, -this.joyBase.height * 0.2 / 2, this.joyBase.height * 0.2 / 2);
+
   }
 
   removeJoystick(pointer: Input.Pointer) {
@@ -138,8 +163,10 @@ export class InputManager {
 
       this.attackButton.setInteractive();
 
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer, x, y, event) => { event.stopPropagation(); this.attackOn = true; console.log("rect") });
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_UP, (x, y, z, event) => { event.stopPropagation(); this.attackOn = false });
+      // @ts-ignore
+      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = true; console.log("rect") });
+      //@ts-ignore
+      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_UP, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = false });
     }
 
 
