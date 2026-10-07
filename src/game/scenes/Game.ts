@@ -58,7 +58,10 @@ export class Game extends Scene {
   }
 
   create() {
-    this.#input = new InputManager(this);
+    let descktop = this.sys.game.device.os.desktop;
+    console.log(descktop);
+
+    this.#input = new InputManager(this, descktop);
     let screenW = 1024 - 16;
     let screenH = 1440 - 16;
 

@@ -16,6 +16,9 @@ export const ASSET_KEYS = Object.freeze({
 
   EXPLOSION: 'npc-explod-attack',
 
+  JOYSTICKBASE: 'joybase',
+  JOYSTICKTHUMB: 'joythumb'
+
 });
 
 export const TILEMAP_ASSET_KEYS = Object.freeze({
@@ -40,6 +43,14 @@ export const TILEMAP_ASSETS = {
 }
 
 export const ASSETS: asset[] = [
+  {
+    key: ASSET_KEYS.JOYSTICKBASE,
+    path: 'assets/particles/Joystick.png'
+  },
+  {
+    key: ASSET_KEYS.JOYSTICKTHUMB,
+    path: 'assets/particles/SmallHandleFilled.png'
+  },
   {
     key: ASSET_KEYS.GRAVEL,
     path: '/assets/particles/gravel.png'
