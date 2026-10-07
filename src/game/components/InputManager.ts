@@ -18,6 +18,7 @@ export class InputManager {
 
   joyBase: GameObjects.Image;
   joyThumb: GameObjects.Image;
+  activePointer: Input.Pointer | null;
 
   attackButton: GameObjects.Rectangle;
 
@@ -59,7 +60,8 @@ export class InputManager {
   }
 
   placeJoystick(pointer: Input.Pointer) {
-    if (pointer.id != 1) return;
+    if (this.activePointer) return;
+    this.activePointer = pointer;
     this.joyBase.setPosition(pointer.x, pointer.y);
     this.joyThumb.setPosition(pointer.x, pointer.y);
     this.joyThumb.setVisible(true);
@@ -69,35 +71,34 @@ export class InputManager {
   }
 
   dragDetection(pointer: Input.Pointer) {
-    if (pointer.id != 1) return;
-    if (this.joyThumb.visible) {
-      let deltax = pointer.x - this.joyBase.x;
-      let deltay = pointer.y - this.joyBase.y;
+    if (!this.activePointer || pointer.id != this.activePointer.id) return;
 
-      //deadzone check
-      if (deltax < 20 && deltax > -20) {
-        deltax = 0;
-      }
+    let deltax = pointer.x - this.joyBase.x;
+    let deltay = pointer.y - this.joyBase.y;
 
-      if (deltay < 20 && deltay > -20) {
-        deltay = 0;
-      }
-
-      this.joyLook = {
-        down: deltay > 0,
-        up: deltay < 0,
-        right: deltax > 0,
-        left: deltax < 0
-      };
-
-      this.joyThumb.x = this.joyBase.x + phaserMath.Clamp(deltax, -this.joyBase.width * 0.2 / 2, this.joyBase.width * 0.2 / 2);
-      this.joyThumb.y = this.joyBase.y + phaserMath.Clamp(deltay, -this.joyBase.height * 0.2 / 2, this.joyBase.height * 0.2 / 2);
-
+    //deadzone check
+    if (deltax < 20 && deltax > -20) {
+      deltax = 0;
     }
+
+    if (deltay < 20 && deltay > -20) {
+      deltay = 0;
+    }
+
+    this.joyLook = {
+      down: deltay > 0,
+      up: deltay < 0,
+      right: deltax > 0,
+      left: deltax < 0
+    };
+
+    this.joyThumb.x = this.joyBase.x + phaserMath.Clamp(deltax, -this.joyBase.width * 0.2 / 2, this.joyBase.width * 0.2 / 2);
+    this.joyThumb.y = this.joyBase.y + phaserMath.Clamp(deltay, -this.joyBase.height * 0.2 / 2, this.joyBase.height * 0.2 / 2);
   }
 
   removeJoystick(pointer: Input.Pointer) {
-    if (pointer.id != 1) return;
+    if (!this.activePointer || this.activePointer.id != pointer.id) return;
+    this.activePointer = null;
     this.joyBase.setVisible(false);
     this.joyThumb.setVisible(false);
     this.joyLook = {
