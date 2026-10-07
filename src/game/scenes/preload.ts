@@ -1,6 +1,6 @@
 import { Scene } from "phaser";
 import { SCENE_KEYS } from "../../Scene_Keys";
-import { ASSETS, SPRITESHEETS } from "./asset_mappings/asset_maps";
+import { ASSET_KEYS, ASSETS, SPRITESHEETS, TILEMAP_ASSET_KEYS, TILEMAP_ASSETS } from "./asset_mappings/asset_maps";
 import { ANIMATION_ASSETS } from "./asset_mappings/animation_map";
 
 
@@ -14,6 +14,10 @@ export class PreloadScene extends Scene {
     ASSETS.forEach((asset) => {
       this.load.image(asset.key, asset.path);
     });
+
+    // INFO: source https://youtu.be/lmJdFa3-BIo
+    this.load.image(TILEMAP_ASSET_KEYS.TILESET, TILEMAP_ASSETS[TILEMAP_ASSET_KEYS.TILESET]);
+    this.load.tilemapTiledJSON(TILEMAP_ASSET_KEYS.TILEMAP, TILEMAP_ASSETS[TILEMAP_ASSET_KEYS.TILEMAP]);
 
     SPRITESHEETS.forEach((spritesheet) => {
       this.load.spritesheet({

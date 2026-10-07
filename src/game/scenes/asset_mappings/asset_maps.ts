@@ -14,13 +14,29 @@ export const ASSET_KEYS = Object.freeze({
   BOSS_SHEET: 'boss-sheet',
   TOWER_SHEET: 'tower-sheet',
 
-  EXPLOSION: 'npc-explod-attack'
+  EXPLOSION: 'npc-explod-attack',
+
+});
+
+export const TILEMAP_ASSET_KEYS = Object.freeze({
+  TILESET: "tileset",
+  TILESETNAME: 'base',
+  LAYER1: 'bg',
+  LAYER2: 'foreground',
+  TILEMAP: 'tilemap'
 });
 
 
+type AssetKey = typeof ASSET_KEYS[keyof typeof ASSET_KEYS];
+
 type asset = {
-  key: typeof ASSET_KEYS[keyof typeof ASSET_KEYS],
+  key: AssetKey,
   path: string
+}
+
+export const TILEMAP_ASSETS = {
+  [TILEMAP_ASSET_KEYS.TILESET]: "assets/tilemap/basictiles.png",
+  [TILEMAP_ASSET_KEYS.TILEMAP]: "assets/tilemap/mapSimple.json"
 }
 
 export const ASSETS: asset[] = [
@@ -65,13 +81,13 @@ export const SPRITESHEETS: spriteSheetAsset[] = [
     key: ASSET_KEYS.PLAYER_WALK_ANI_SHEET,
     path: '/assets/sprites/walk_sheet.png',
     fw: 24,
-    fh: 24
+    fh: 24,
   },
   {
     key: ASSET_KEYS.NPC_WALK_ANI_SHEET,
     path: '/assets/sprites/npc_walk_sheet.png',
     fh: 24,
-    fw: 24
+    fw: 24,
   },
   {
     key: ASSET_KEYS.BUFF_ANIMATION_SHEET,

@@ -4,8 +4,8 @@ import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
 import { Npc } from '../GameObjects/Npc';
 import { Player } from '../GameObjects/Player';
-import { removeFast, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
-import { ASSET_KEYS } from './asset_mappings/asset_maps';
+import { MODERN_HUD_TEXT_CONFIG, removeFast, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
+import { ASSET_KEYS, TILEMAP_ASSET_KEYS } from './asset_mappings/asset_maps';
 import { PLAYER_EVENTS } from '../../events/playerEvents';
 import { FIRE_ORIENTED } from './asset_mappings/oriantation_ani_map';
 import { InputManager } from '../components/InputManager';
@@ -41,6 +41,8 @@ export class Game extends Scene {
   #boss_npcSpwanTimer: Time.TimerEvent;
   #isGameOver: boolean;
 
+
+
   #towers: Tower[] = [];
 
   makeNpc = (x: number, y: number) => {
@@ -57,9 +59,18 @@ export class Game extends Scene {
 
   create() {
     this.#input = new InputManager(this);
-    let screenW = this.scale.width;
-    let screenH = this.scale.height;
-    this.add.image(screenW / 2, screenH / 2, ASSET_KEYS.GRASS);
+    let screenW = 1024 - 16;
+    let screenH = 1440 - 16;
+
+    //INFO: Using tile map, src: https://youtu.be/lmJdFa3-BIo
+    //
+    // NOTE: we will need to use "embed tileset" when working with tiled
+    let map = this.make.tilemap({ key: TILEMAP_ASSET_KEYS.TILEMAP, height: 16, width: 16 });
+    let tileset = map.addTilesetImage("base", TILEMAP_ASSET_KEYS.TILESET);
+    let layerbg = map.createLayer(TILEMAP_ASSET_KEYS.LAYER1, tileset, 0, 0);
+    let layerfore = map.createLayer(TILEMAP_ASSET_KEYS.LAYER2, tileset, 0, 0);
+
+
 
     this.#npcs = [];
     this.#enviroment.gravel = [];
@@ -141,6 +152,12 @@ export class Game extends Scene {
       }
     );
 
+    this.physics.world.setBounds(16, 16, screenW - 16, screenH - 16);
+    this.cameras.main.setBounds(0, 0, screenW, screenH);
+
+    this.cameras.main.startFollow(this.#player);
+
+
 
 
 
@@ -195,6 +212,7 @@ export class Game extends Scene {
 
 
 
+
     this.physics.add.overlap(this.#npcGroup, this.#player, (obj1, obj2) => {
       let npc = obj1 as Npc;
       if (npc.canAttack()) {
@@ -202,6 +220,9 @@ export class Game extends Scene {
         npc.didAttack();
       }
     });
+
+
+
 
     this.physics.add.overlap(this.#playerAttackZone, this.#npcGroup, (obj1, obj2) => {
       let npc = obj2 as Npc;
@@ -247,6 +268,7 @@ export class Game extends Scene {
 
   update(time: number, delta: number): void {
     if (this.#isGameOver) return;
+
 
 
     let input = this.#input.getInput();
@@ -366,11 +388,11 @@ export class Game extends Scene {
 
     this.registry.remove(REGISTRY_KEYS.BOSS_HP);
 
-    const text = this.add.text(this.scale.width / 2, this.scale.height / 2, message ?? "Game over")
+    const text = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY, message ?? "Game over", MODERN_HUD_TEXT_CONFIG)
       .setOrigin(0.5)
       .setDepth(5);
 
-    const text2 = this.add.text(this.scale.width / 2, this.scale.height / 2 + text.height, "Press Q to restart")
+    const text2 = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + text.height, "Press Q to restart", MODERN_HUD_TEXT_CONFIG)
       .setOrigin(0.5)
       .setDepth(5);
 
