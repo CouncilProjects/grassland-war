@@ -395,22 +395,28 @@ export class Game extends Scene {
       .setOrigin(0.5)
       .setDepth(5);
 
-    const text2 = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + text.height, "Press Q to restart", MODERN_HUD_TEXT_CONFIG)
+    const text2 = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + text.height, this.sys.game.device.os.desktop ? "Press Q to restart" : "Press anywhere on the screen to restart", MODERN_HUD_TEXT_CONFIG)
       .setOrigin(0.5)
       .setDepth(5);
 
     // Global event listener attached to keyboard manager
     // HACK: this is needed to i can still get the Q key after scene pause.
-    const restartListener = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "q") {
-        // Clean up window/manager listener before restarting
-        window.removeEventListener("keydown", restartListener);
+    const restartListener = (event: KeyboardEvent | PointerEvent) => {
 
-        this.scene.restart();
-      }
+      if ('key' in event && event.key.toLowerCase() !== "q") return
+      // Clean up window/manager listener before restarting
+      window.removeEventListener("keydown", restartListener);
+      window.removeEventListener('pointerdown', restartListener);
+
+      this.scene.restart();
+
     };
 
     window.addEventListener("keydown", restartListener);
+    if (!this.sys.game.device.os.desktop) {
+      window.addEventListener("pointerdown", restartListener);
+
+    }
 
     this.scene.pause();
   }
