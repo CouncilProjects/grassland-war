@@ -71,10 +71,10 @@ export class HealthBar {
     this.graphics.clear();
 
     this.graphics.fillStyle(0xffffff, 1);
-    this.graphics.fillRect(this.text.x + this.text.width, this.y, 200, this.text.height);
+    this.graphics.fillRect(this.text.x + this.text.width, this.y, this.scene.scale.width / 5, this.text.height);
 
     this.graphics.fillStyle(this.activeHealthColor, 0.5);
-    this.graphics.fillRect(this.text.x + this.text.width, this.y, (this.current / this.max) * 200, this.text.height);
+    this.graphics.fillRect(this.text.x + this.text.width, this.y, (this.current / this.max) * this.scene.scale.width / 5, this.text.height);
 
   }
 }
