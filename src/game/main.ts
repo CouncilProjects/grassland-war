@@ -8,14 +8,19 @@ import { TestScene } from './scenes/testScene';
 // https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config: Types.Core.GameConfig = {
   type: AUTO,
+  width: 800,
+  height: 450,
   parent: 'game-container',
+
   backgroundColor: '#028af8',
   scale: {
-    mode: Scale.FIT,
-    autoCenter: Scale.CENTER_BOTH
+    fullscreenTarget: undefined,
+    mode: Scale.EXPAND,
+    autoCenter: Scale.CENTER_BOTH,
   },
   input: {
-    activePointers: 2
+    activePointers: 2,
+    windowEvents: true
   },
   scene: [
     PreloadScene,

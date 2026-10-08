@@ -8,11 +8,23 @@
     <title>Phaser - Template</title>
 
     <style>
+      /* Ensure full screen height chain from html down to canvas */
+      html, body, #app, #game-container {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      /* Allow canvas to fill container cleanly */
       canvas {
-    touch-action: none; /* Prevents default browser scrolling/zooming on canvas touch */
-    -webkit-user-select: none;
-    user-select: none;
-}
+        display: block;
+        touch-action: none;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
     </style>
 </head>
 
