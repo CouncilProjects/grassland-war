@@ -1,4 +1,4 @@
-import { Input, Scene, Math as phaserMath, GameObjects } from "phaser";
+import { Input, Scene, Math as phaserMath, GameObjects, Scale, Game, Geom } from "phaser";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 
 
@@ -20,7 +20,7 @@ export class InputManager {
   joyThumb: GameObjects.Image;
   activePointer: Input.Pointer | null;
 
-  attackButton: GameObjects.Arc;
+  attackButton: GameObjects.Container;
 
   joyLook = {
     up: false,
@@ -72,7 +72,6 @@ export class InputManager {
 
   dragDetection(pointer: Input.Pointer) {
     if (!this.activePointer || pointer.id != this.activePointer.id) return;
-
     let deltax = this.activePointer.x - this.joyBase.x;
     let deltay = this.activePointer.y - this.joyBase.y;
 
@@ -107,7 +106,6 @@ export class InputManager {
     // each covering 45 degrees, we will place a 22.5 degree offset so they "share the middle"
 
     let sector = Math.floor((degrees + 22.5 + 360) % 360 / 45);
-    console.log(sector);
 
 
 
@@ -152,19 +150,24 @@ export class InputManager {
 
 
       //this.attackButton = scene.add.rectangle(scene.scale.width - 200, scene.scale.height - 200, 200, 100, 0xff0000, 0.4).setDepth(200).setScrollFactor(0);
-      //
 
-      this.attackButton = scene.add.circle(scene.scale.width - 70, scene.scale.height - 70, 50, 0xff0000, 0.5).setDepth(20).setScrollFactor(0);
+      this.attackButton = scene.add.container(scene.scale.width - 50, scene.scale.height - 120).setDepth(20).setScrollFactor(0);
 
-      scene.add.image(scene.scale.width - 70, scene.scale.height - 70, ASSET_KEYS.ATTACK_SHEET).setDepth(20).setScrollFactor(0).setScale(2).setFrame(2);
+      this.attackButton.add(scene.add.circle(0, 0, 50, 0xff0000, 0.5));
+      this.attackButton.add(scene.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET).setScale(2).setFrame(2))
+
       scene.input.on(Input.Events.POINTER_DOWN, this.placeJoystick, this);
       scene.input.on(Input.Events.POINTER_UP, this.removeJoystick, this);
       scene.input.on(Input.Events.POINTER_MOVE, this.dragDetection, this);
+      scene.input.on(Input.Events.POINTER_DOWN_OUTSIDE, this.placeJoystick, this);
+      scene.input.on(Input.Events.POINTER_UP_OUTSIDE, this.removeJoystick, this);
 
-      this.attackButton.setInteractive();
+      this.attackButton.setInteractive(new Geom.Circle(0, 0, 50), Geom.Circle.Contains); //a container does not have an area by default.
+
+      this.scene.scale.on(Scale.Events.RESIZE, this.resizeAttackButton, this);
 
       // @ts-ignore
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = true; console.log("rect") });
+      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = true; });
       //@ts-ignore
       this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_UP, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = false });
     }
@@ -182,8 +185,10 @@ export class InputManager {
       S: Input.Keyboard.Key;
       D: Input.Keyboard.Key;
     };
+  }
 
-
-
+  resizeAttackButton(gameSize) {
+    console.log("called");
+    this.attackButton.setPosition(gameSize.width - 70, gameSize.height - 70);
   }
 }

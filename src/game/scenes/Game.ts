@@ -1,4 +1,4 @@
-import { Geom, Scene, Time, GameObjects } from 'phaser';
+import { Geom, Scene, Time, GameObjects, Scale } from 'phaser';
 import { SCENE_KEYS } from '../../Scene_Keys';
 import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
@@ -51,6 +51,10 @@ export class Game extends Scene {
   }
 
 
+  mapWidth: number;
+  mapHeight: number;
+
+
 
 
   constructor() {
@@ -62,8 +66,7 @@ export class Game extends Scene {
     console.log(descktop);
 
     this.#input = new InputManager(this, descktop);
-    let screenW = 1024 - 16;
-    let screenH = 1440 - 16;
+
 
     //INFO: Using tile map, src: https://youtu.be/lmJdFa3-BIo
     //
@@ -73,7 +76,8 @@ export class Game extends Scene {
     let layerbg = map.createLayer(TILEMAP_ASSET_KEYS.LAYER1, tileset, 0, 0);
     let layerfore = map.createLayer(TILEMAP_ASSET_KEYS.LAYER2, tileset, 0, 0);
 
-
+    this.mapWidth = map.widthInPixels;
+    this.mapHeight = map.heightInPixels;
 
     this.#npcs = [];
     this.#enviroment.gravel = [];
@@ -95,7 +99,7 @@ export class Game extends Scene {
 
     // INFO: We dont want lave etc on where the boss will be, so we make a "proxy" rectangle
 
-    let bossArea = new Geom.Rectangle(screenW / 2, screenH / 2, 100, 100);
+    let bossArea = new Geom.Rectangle(this.mapWidth / 2, this.mapHeight / 2, 100, 100);
 
 
     spawnWithoutOverlap(
@@ -105,7 +109,7 @@ export class Game extends Scene {
             this.makeNpc(x, y);
           })
         }));
-      }, [], 100, 4, { miny: 100, minx: 20, maxx: screenW - 20, maxy: screenH - 50 }
+      }, [], 100, 4, { miny: 100, minx: 20, maxx: this.mapWidth - 20, maxy: this.mapHeight - 50 }
     );
 
 
@@ -118,7 +122,7 @@ export class Game extends Scene {
         ...this.#towers.map((tower) => tower.getBounds()),
         bossArea
       ]
-      , 100, this.LAVA_COUNT, { miny: 100, minx: 100, maxx: screenW - 100, maxy: screenH - 100, strict: true }
+      , 100, this.LAVA_COUNT, { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100, strict: true }
     );
 
     spawnWithoutOverlap(
@@ -131,7 +135,7 @@ export class Game extends Scene {
       ],
       100,
       this.GRAVEL_COUNT,
-      { miny: 100, minx: 100, maxx: screenW - 100, maxy: screenH - 100 }
+      { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100 }
     );
 
     spawnWithoutOverlap(
@@ -148,15 +152,15 @@ export class Game extends Scene {
       {
         minx: 24,
         miny: 24,
-        maxx: screenW - 24,
-        maxy: screenH - 24,
+        maxx: this.mapWidth - 24,
+        maxy: this.mapHeight - 24,
         always: true,
         strict: true
       }
     );
 
-    this.physics.world.setBounds(16, 16, screenW - 16, screenH - 16);
-    this.cameras.main.setBounds(0, 0, screenW, screenH);
+    this.physics.world.setBounds(16, 16, this.mapWidth - 32, this.mapHeight - 32);
+    this.cameras.main.setBounds(0, 0, this.mapWidth, this.mapHeight);
 
     this.cameras.main.startFollow(this.#player);
 
@@ -183,8 +187,8 @@ export class Game extends Scene {
           {
             minx: 24,
             miny: 24,
-            maxx: screenW - 24,
-            maxy: screenH - 24,
+            maxx: this.mapWidth - 24,
+            maxy: this.mapHeight - 24,
             always: true,
             strict: true
           }
@@ -265,12 +269,28 @@ export class Game extends Scene {
 
     this.scene.launch(SCENE_KEYS.HUD);
     this.#isGameOver = false;
+
+    this.scale.on(Scale.Events.RESIZE, this.resizeCamera, this);
+  }
+
+
+  resizeCamera(gameSize) {
+    const screenH = this.scale.height;
+
+    this.cameras.main.setSize(gameSize.width, gameSize.height);
   }
 
 
 
   update(time: number, delta: number): void {
     if (this.#isGameOver) return;
+
+    const cam = this.cameras.main;
+
+    console.table({
+      'Camera View': { x: cam.x, y: cam.y, width: cam.width, height: cam.height },
+      'World View': { x: cam.worldView.x, y: cam.worldView.y, width: cam.worldView.width, height: cam.worldView.height, display: this.scale.displaySize.height }
+    });
 
 
 
@@ -284,7 +304,7 @@ export class Game extends Scene {
 
   enterBossStage() {
     console.log("ENTERING BOSS STAGE");
-    this.#boss = new BossGate(this, this.scale.width / 2, this.scale.height / 2);
+    this.#boss = new BossGate(this, this.mapWidth / 2, this.mapHeight / 2);
 
     this.#npcSpwanTimer = this.time.addEvent({
       delay: this.NPC_INTERVAL,
