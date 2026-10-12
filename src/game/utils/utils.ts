@@ -1,25 +1,33 @@
 import * as Phaser from 'phaser';
 import { type Orientation } from "../scenes/asset_mappings/oriantation_ani_map.ts";
 import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps.ts';
-import { platform } from '@tauri-apps/plugin-os';
 
-export const MODERN_HUD_TEXT_CONFIG: Phaser.Types.GameObjects.Text.TextStyle = {
-  fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-  fontSize: platform() == 'android' ? '12px' : '24px',
-  fontStyle: '700', // Bold weight
-  color: '#ffffff',
-  stroke: '#0f172a', // Dark slate outline for high contrast
-  strokeThickness: 5,
-  shadow: {
-    offsetX: 0,
-    offsetY: 3,
-    color: 'rgba(0, 0, 0, 0.4)',
-    blur: 4,
-    stroke: false,
-    fill: true,
-  },
-  padding: { x: 0, y: 0 }, // Prevents text/shadow clipping at edges
-};
+
+export function getTextConf(scene: Phaser.Scene) {
+  let isDesk = scene.sys.game.device.os.desktop;
+
+  return {
+    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+    fontSize: !isDesk ? '12px' : '24px',
+    fontStyle: '700', // Bold weight
+    color: '#ffffff',
+    stroke: '#0f172a', // Dark slate outline for high contrast
+    strokeThickness: 5,
+    shadow: {
+      offsetX: 0,
+      offsetY: 3,
+      color: 'rgba(0, 0, 0, 0.4)',
+      blur: 4,
+      stroke: false,
+      fill: true,
+    },
+    padding: { x: 0, y: 0 }, // Prevents text/shadow clipping at edges
+  } as Phaser.Types.GameObjects.Text.TextStyle
+
+
+}
+
+
 
 const ORIENTATION_VECTORS: Record<Orientation, Phaser.Math.Vector2> = {
   TOP: new Phaser.Math.Vector2(0, -1),
