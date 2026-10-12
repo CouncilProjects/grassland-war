@@ -151,10 +151,10 @@ export class InputManager {
 
       //this.attackButton = scene.add.rectangle(scene.scale.width - 200, scene.scale.height - 200, 200, 100, 0xff0000, 0.4).setDepth(200).setScrollFactor(0);
 
-      this.attackButton = scene.add.container(scene.scale.width - 50, scene.scale.height - 120).setDepth(20).setScrollFactor(0);
+      this.attackButton = scene.add.container(scene.scale.width - 25, scene.scale.height - 25).setDepth(20).setScrollFactor(0);
 
-      this.attackButton.add(scene.add.circle(0, 0, 50, 0xff0000, 0.5));
-      this.attackButton.add(scene.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET).setScale(2).setFrame(2))
+      this.attackButton.add(scene.add.circle(0, 0, 25, 0xff0000, 0.5));
+      this.attackButton.add(scene.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET).setFrame(2));
 
       scene.input.on(Input.Events.POINTER_DOWN, this.placeJoystick, this);
       scene.input.on(Input.Events.POINTER_UP, this.removeJoystick, this);
@@ -162,7 +162,7 @@ export class InputManager {
       scene.input.on(Input.Events.POINTER_DOWN_OUTSIDE, this.placeJoystick, this);
       scene.input.on(Input.Events.POINTER_UP_OUTSIDE, this.removeJoystick, this);
 
-      this.attackButton.setInteractive(new Geom.Circle(0, 0, 50), Geom.Circle.Contains); //a container does not have an area by default.
+      this.attackButton.setInteractive(new Geom.Circle(0, 0, 25), Geom.Circle.Contains); //a container does not have an area by default.
 
       this.scene.scale.on(Scale.Events.RESIZE, this.resizeAttackButton, this);
 
