@@ -1,11 +1,11 @@
 import * as Phaser from 'phaser';
 import { type Orientation } from "../scenes/asset_mappings/oriantation_ani_map.ts";
 import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps.ts';
-
+import { platform } from '@tauri-apps/plugin-os';
 
 export const MODERN_HUD_TEXT_CONFIG: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-  fontSize: '24px',
+  fontSize: platform() == 'android' ? '12px' : '24px',
   fontStyle: '700', // Bold weight
   color: '#ffffff',
   stroke: '#0f172a', // Dark slate outline for high contrast
