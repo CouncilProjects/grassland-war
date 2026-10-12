@@ -1,6 +1,8 @@
 import * as Phaser from "phaser";
 import { getRegistry, RegKey } from "../../../events/registry";
-import { MODERN_HUD_TEXT_CONFIG, } from "../../utils/utils.ts";
+import { getTextConf } from "../../utils/utils.ts";
+
+
 
 export class HealthBar {
   private graphics: Phaser.GameObjects.Graphics;
@@ -15,6 +17,7 @@ export class HealthBar {
   private activeHealthColor: number
 
   constructor(scene: Phaser.Scene, x: number, y: number, lookKey: RegKey, color: number) {
+    let MODERN_HUD_TEXT_CONFIG = getTextConf(scene);
     this.scene = scene;
 
     let entityInfo = getRegistry(scene, lookKey);

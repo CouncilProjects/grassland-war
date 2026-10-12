@@ -4,7 +4,7 @@ import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
 import { Npc } from '../GameObjects/Npc';
 import { Player } from '../GameObjects/Player';
-import { MODERN_HUD_TEXT_CONFIG, removeFast, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
+import { getTextConf, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
 import { ASSET_KEYS, TILEMAP_ASSET_KEYS } from './asset_mappings/asset_maps';
 import { PLAYER_EVENTS } from '../../events/playerEvents';
 import { FIRE_ORIENTED } from './asset_mappings/oriantation_ani_map';
@@ -12,7 +12,8 @@ import { InputManager } from '../components/InputManager';
 import { BossGate } from '../GameObjects/BossGate';
 import { BOSS_EVENTS } from '../../events/bossEvents';
 import { Tower } from '../GameObjects/Tower';
-import { getRegistry, REGISTRY_KEYS, setRegistry } from '../../events/registry';
+import { getRegistry, REGISTRY_KEYS, REGISTRY_PAYLOAD, setRegistry } from '../../events/registry';
+import { Marker } from '../components/hud/Marker';
 
 
 
@@ -42,6 +43,8 @@ export class Game extends Scene {
   #isGameOver: boolean;
 
 
+  MODERN_HUD_TEXT_CONFIG;
+
 
   #towers: Tower[] = [];
 
@@ -61,8 +64,11 @@ export class Game extends Scene {
     super(SCENE_KEYS.MAIN_SCENE);
   }
 
+  tempMarker: Marker;
+
   create() {
     let descktop = this.sys.game.device.os.desktop;
+    this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
     console.log(descktop);
 
     this.#input = new InputManager(this, descktop);
@@ -244,15 +250,26 @@ export class Game extends Scene {
     this.physics.add.overlap(this.#playerAttackZone, this.#towers, (obj1, obj2) => {
       let tower = obj2 as Tower;
       tower.applyDamage(1);
-      console.log(tower.deathStatus);
-      if (tower.deathStatus) {
+      if (tower.deathStatus == true) {
         let alive = this.#towers.filter((val) => !val.deathStatus).length;
-        console.log("Alive count:" + alive);
+        let index = this.#towers.indexOf(tower);
+        let obj = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
+        if (obj != undefined) {
+          delete obj[index.toString()];
+          setRegistry(this, REGISTRY_KEYS.OBJECIVES, obj);
+        }
         if (alive <= 0) {
           this.enterBossStage();
         }
       }
     })
+
+    let objectives: Record<string, { x: number, y: number }> = {};
+    this.#towers.forEach((tower, index) => {
+      objectives[index.toString()] = { x: tower.x, y: tower.y };
+    })
+    setRegistry(this, REGISTRY_KEYS.OBJECIVES, objectives);
+
 
 
 
@@ -291,11 +308,8 @@ export class Game extends Scene {
     if (this.#isGameOver) return;
 
     const cam = this.cameras.main;
+    //this.tempMarker.update(cam.worldView.x, cam.worldView.y, cam.width, cam.height);
 
-    console.table({
-      'Camera View': { x: cam.x, y: cam.y, width: cam.width, height: cam.height },
-      'World View': { x: cam.worldView.x, y: cam.worldView.y, width: cam.worldView.width, height: cam.worldView.height, display: this.scale.displaySize.height }
-    });
 
 
 
@@ -310,6 +324,15 @@ export class Game extends Scene {
   enterBossStage() {
     console.log("ENTERING BOSS STAGE");
     this.#boss = new BossGate(this, this.mapWidth / 2, this.mapHeight / 2);
+
+    let objectives = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
+    if (objectives == undefined) {
+      objectives = {};
+    }
+
+    objectives['boss'] = { x: this.#boss.x, y: this.#boss.y };
+
+    setRegistry(this, REGISTRY_KEYS.OBJECIVES, { "boss": { x: this.#boss.x, y: this.#boss.y } });
 
     this.#npcSpwanTimer = this.time.addEvent({
       delay: this.NPC_INTERVAL,
