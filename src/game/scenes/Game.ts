@@ -79,6 +79,7 @@ export class Game extends Scene {
     this.mapWidth = map.widthInPixels;
     this.mapHeight = map.heightInPixels;
 
+
     this.#npcs = [];
     this.#enviroment.gravel = [];
     this.#enviroment.lava = [];
@@ -223,8 +224,12 @@ export class Game extends Scene {
     this.physics.add.overlap(this.#npcGroup, this.#player, (obj1, obj2) => {
       let npc = obj1 as Npc;
       if (npc.canAttack()) {
-        this.#player.applyDamage(-1, () => { this.handleGameOver() });
+
         npc.didAttack();
+      }
+      if (npc.canDamage()) {
+        this.#player.applyDamage(-1, () => { this.handleGameOver() });
+        npc.didDamage();
       }
     });
 

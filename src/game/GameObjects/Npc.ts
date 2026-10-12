@@ -16,6 +16,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   private oriantation: Orientation;
 
   private attackCD: number;
+  private damagePlayer: boolean;
 
   private direction: Phaser.Math.Vector2;
 
@@ -46,6 +47,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.direction = new Phaser.Math.Vector2(0, 0);
     this.depth = 1;
     this.attackCD = 0;
+    this.damagePlayer = false;
     this.init = false;
 
 
@@ -104,12 +106,28 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     return this.attackCD == 0;
   }
 
+  canDamage() {
+    return this.damagePlayer;
+  }
+
+  didDamage() {
+    this.damagePlayer = false;
+  }
+
   didAttack() {
+    const damagephase = (_ani, frame: Phaser.Animations.AnimationFrame) => {
+      if (frame.index == 3) {
+        this.damagePlayer = true;
+      }
+    }
     this.attackCD = 2000;
     this.#explodingSprite.visible = true;
     this.#explodingSprite.play(ANIMATION_KEYS.NPC.ATTACK);
+    this.#explodingSprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, damagephase)
     this.#explodingSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
       this.#explodingSprite.visible = false;
+      this.damagePlayer = false;
+      this.#explodingSprite.off(Phaser.Animations.Events.ANIMATION_UPDATE, damagephase);
     })
   }
 
