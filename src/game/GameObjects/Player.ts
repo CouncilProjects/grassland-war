@@ -160,7 +160,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     } else {
       this.health += healthDelta;
     }
-    setRegistry(this.scene, REGISTRY_KEYS.PLAYER_HP, { hp: this.health, max: 10 });
+    setRegistry(this.scene, REGISTRY_KEYS.PLAYER_HP, { hp: this.health, max: CONFIG.PLAYER_HEALTH });
 
     if (this.health <= 0) {
       globalEvent.emit(GLOBAL_EVENTS.PLAYER_DEATH, null);

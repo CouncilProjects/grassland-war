@@ -26,7 +26,7 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
 
     this.hitbox = this.getBounds();
-    setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: 20 });
+    setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: this.health });
 
     this.setDepth(CONFIG.DEPTH_BOSS);
 
@@ -38,7 +38,7 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
   applyDamage(damage: number, onDeath: () => void): void {
     this.health -= damage;
 
-    setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: 20 });
+    setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: CONFIG.BOSS_HEALTH });
 
 
     if (this.health == 15 || this.health == 19) {
