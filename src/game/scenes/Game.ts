@@ -36,6 +36,8 @@ export class Game extends Scene {
   #boss_npcSpwanTimer: Time.TimerEvent;
   #isGameOver: boolean;
 
+  MODERN_HUD_TEXT_CONFIG;
+
 
 
 
@@ -433,11 +435,11 @@ export class Game extends Scene {
 
     this.registry.remove(REGISTRY_KEYS.BOSS_HP);
 
-    const text = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY, message ?? "Game over", MODERN_HUD_TEXT_CONFIG)
+    const text = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY, message ?? "Game over", this.MODERN_HUD_TEXT_CONFIG)
       .setOrigin(0.5)
       .setDepth(5);
 
-    const text2 = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + text.height, this.sys.game.device.os.desktop ? "Press Q to restart" : "Press anywhere on the screen to restart", MODERN_HUD_TEXT_CONFIG)
+    const text2 = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + text.height, this.sys.game.device.os.desktop ? "Press Q to restart" : "Press anywhere on the screen to restart", this.MODERN_HUD_TEXT_CONFIG)
       .setOrigin(0.5)
       .setDepth(5);
 

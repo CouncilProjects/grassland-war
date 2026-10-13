@@ -32,7 +32,6 @@ export class HUD extends Scene {
       let obj = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
       if (obj == undefined) return;
       let keys = Object.keys(obj);
-      let keep = this.markers.map((mar) => mar.id).filter((id) => keys.includes(id));
       let toRemove = this.markers.map((mark) => mark.id).filter((id) => !keys.includes(id));
       let toAdd = keys.filter((id) => !this.markers.map((mark) => mark.id).includes(id));
 
@@ -40,9 +39,7 @@ export class HUD extends Scene {
         this.markers.push({ id: key, mark: new Marker(this, obj[key].x, obj[key].y) });
       });
 
-      toRemove.forEach(key => {
 
-      })
 
       this.markers.forEach((mark, index) => {
         if (toRemove.includes(mark.id)) {
@@ -57,7 +54,6 @@ export class HUD extends Scene {
   update(time: number, delta: number): void {
     let gameScene = this.scene.get(SCENE_KEYS.MAIN_SCENE);
     let cam = gameScene.cameras.main;
-    console.log(cam.worldView.x, cam.worldView.y, cam.width, cam.height);
     this.markers.forEach((marker) => {
       marker.mark.update(cam.worldView.x, cam.worldView.y, cam.width, cam.height);
 
