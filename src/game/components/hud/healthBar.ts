@@ -16,7 +16,7 @@ export class HealthBar {
 
   private activeHealthColor: number
 
-  constructor(scene: Phaser.Scene, x: number, y: number, lookKey: RegKey, color: number) {
+  constructor(scene: Phaser.Scene, x: number, y: number, lookKey: RegKey, color: number, message?: string) {
     let MODERN_HUD_TEXT_CONFIG = getTextConf(scene);
     this.scene = scene;
 
@@ -28,7 +28,7 @@ export class HealthBar {
     this.x = x;
     this.y = y;
 
-    this.text = new Phaser.GameObjects.Text(scene, x, y, "HP", MODERN_HUD_TEXT_CONFIG);
+    this.text = new Phaser.GameObjects.Text(scene, x, y, message || "HP", MODERN_HUD_TEXT_CONFIG);
 
 
 
@@ -68,16 +68,19 @@ export class HealthBar {
       this.setUp(difference);
     })
 
+    scene.scale.on(Phaser.Scale.Events.RESIZE, () => { this.setUp(0) })
+
   }
 
   setUp(difference: number) {
     this.graphics.clear();
 
-    this.graphics.fillStyle(0xffffff, 1);
-    this.graphics.fillRect(this.text.x + this.text.width, this.y, this.scene.scale.width / 5, this.text.height);
+
+    this.graphics.fillStyle(0xffffff, 0.5);
+    this.graphics.fillRect(this.text.x + this.text.width, this.y + this.text.height / 4, Math.min(200, this.scene.scale.width / 5), this.text.height / 2);
 
     this.graphics.fillStyle(this.activeHealthColor, 0.5);
-    this.graphics.fillRect(this.text.x + this.text.width, this.y, (this.current / this.max) * this.scene.scale.width / 5, this.text.height);
+    this.graphics.fillRect(this.text.x + this.text.width, this.y + this.text.height / 4, Math.max(0, (this.current / this.max)) * Math.min(200, this.scene.scale.width / 5), this.text.height / 2);
 
   }
 }
