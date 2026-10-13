@@ -42,11 +42,12 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
     this.#npcSprite = scene.add.sprite(0, 0, texture);
     this.#explodingSprite = scene.add.sprite(0, 0, ASSET_KEYS.EXPLOSION);
+    this.#explodingSprite.setDepth(CONFIG.DEPTH_ATTACK);
     this.#explodingSprite.visible = false;
     this.#explodingSprite.scale = 1.5;
     this.#npcSprite.play(NPC_ORIENTED["BOTTOM"].walk);
     this.direction = new Phaser.Math.Vector2(0, 0);
-    this.depth = 1;
+    this.depth = CONFIG.DEPTH_NPC;
     this.attackCD = 0;
     this.damagePlayer = false;
     this.init = false;

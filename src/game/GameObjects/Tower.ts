@@ -23,6 +23,7 @@ export class Tower extends Phaser.GameObjects.Container {
     this.#interval = 0;
     this.#health = hp;
     this.#isdead = false;
+    this.depth = CONFIG.DEPTH_TOWER
 
 
 

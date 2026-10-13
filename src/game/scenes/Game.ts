@@ -198,6 +198,7 @@ export class Game extends Scene {
 
     this.#playerAttackZone = this.physics.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET);
     this.#playerAttackZone.disableBody(true, true);
+    this.#playerAttackZone.setDepth(CONFIG.DEPTH_ATTACK);
 
     // NOTE: setting up collitions and interactions. 
 

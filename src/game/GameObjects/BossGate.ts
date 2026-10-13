@@ -28,7 +28,7 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
     this.hitbox = this.getBounds();
     setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: 20 });
 
-    this.setDepth(4);
+    this.setDepth(CONFIG.DEPTH_BOSS);
 
     scene.add.existing(this);
     scene.physics.add.existing(this, true);

@@ -40,7 +40,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.oriantation = "BOTTOM";
     this.state = PlayerState.IDLE;
     this.play(PLAYER_ORIENTED[this.oriantation].walk);
-    this.depth = 1;
+    this.depth = CONFIG.DEPTH_PLAYER;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
