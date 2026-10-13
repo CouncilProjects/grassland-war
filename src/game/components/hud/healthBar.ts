@@ -4,6 +4,9 @@ import { getTextConf } from "../../utils/utils.ts";
 
 
 
+
+
+
 export class HealthBar {
   private graphics: Phaser.GameObjects.Graphics;
   private max: number;
@@ -22,6 +25,8 @@ export class HealthBar {
 
     let entityInfo = getRegistry(scene, lookKey);
     this.graphics = new Phaser.GameObjects.Graphics(scene);
+    this.graphics.x = x;
+    this.graphics.y = y;
 
     this.activeHealthColor = color;
 
@@ -39,7 +44,7 @@ export class HealthBar {
           this.current = value.hp;
           this.scene.add.existing(this.text);
           this.scene.add.existing(this.graphics);
-          this.setUp(this.max - this.current);
+          this.setUp();
 
         }
       });
@@ -48,39 +53,44 @@ export class HealthBar {
       this.current = entityInfo.hp;
       this.scene.add.existing(this.text);
       this.scene.add.existing(this.graphics);
-      this.setUp(this.max - this.current);
+      this.setUp();
 
     }
-
-
-
-
-
-
-
 
     // https://docs.phaser.io/api-documentation/event/data-events#change_data
     scene.registry.events.on(`changedata-${lookKey}`, (parent, value, previousValue) => {
 
-      let difference = this.current - value.hp;
       this.max = value.max;
       this.current = value.hp;
-      this.setUp(difference);
+      this.setUp();
     })
 
-    scene.scale.on(Phaser.Scale.Events.RESIZE, () => { this.setUp(0) })
 
   }
 
-  setUp(difference: number) {
+  setPosition(x: number, y: number) {
+
+    console.log(this.x, this.y, x, y);
+    console.log(this.graphics.x, this.graphics.y);
+    this.text.setPosition(x, y);
+    this.graphics.setPosition(x, y);
+  }
+
+  get messageWidth() {
+    return this.text.width;
+  }
+
+  setUp() {
+    if (this.max == undefined || this.current == undefined) return;
     this.graphics.clear();
 
 
+
     this.graphics.fillStyle(0xffffff, 0.5);
-    this.graphics.fillRect(this.text.x + this.text.width, this.y + this.text.height / 4, Math.min(200, this.scene.scale.width / 5), this.text.height / 2);
+    this.graphics.fillRect(this.text.width, this.y, Math.min(200, this.scene.scale.width / 5), this.text.height);
 
     this.graphics.fillStyle(this.activeHealthColor, 0.5);
-    this.graphics.fillRect(this.text.x + this.text.width, this.y + this.text.height / 4, Math.max(0, (this.current / this.max)) * Math.min(200, this.scene.scale.width / 5), this.text.height / 2);
+    this.graphics.fillRect(this.text.width, this.y, Math.max(0, (this.current / this.max)) * Math.min(200, this.scene.scale.width / 5), this.text.height);
 
   }
 }

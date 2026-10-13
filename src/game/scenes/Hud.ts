@@ -1,6 +1,6 @@
 import { SCENE_KEYS } from "../../Scene_Keys";
 import { HealthBar } from "../components/hud/healthBar";
-import { Scene, Data, GameObjects } from 'phaser';
+import { Scene, Data, GameObjects, Scale } from 'phaser';
 import { getRegistry, REGISTRY_KEYS } from "../../events/registry";
 import { Marker } from "../components/hud/Marker";
 import { getTextConf } from "../utils/utils";
@@ -16,11 +16,14 @@ export class HUD extends Scene {
 
   private markers: { id: string, mark: Marker }[];
 
+  private healthBarPlayer: HealthBar;
+  private healthBarBoss: HealthBar;
+
 
   create() {
-    new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
+    this.healthBarPlayer = new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
     let text = new GameObjects.Text(this, 0, 0, "Boss", getTextConf(this)).width;
-    new HealthBar(this, this.scale.width - (this.scale.width / 5) - text - 5, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233, "Boss");
+    this.healthBarBoss = new HealthBar(this, this.scale.width - (this.scale.width / 5) - text - 5, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233, "Boss");
 
     let objectives = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
     this.markers = [];
@@ -51,6 +54,11 @@ export class HUD extends Scene {
         }
       })
 
+    });
+
+    this.scale.on(Scale.Events.RESIZE, () => {
+
+      this.healthBarBoss.setPosition(this.scale.width - this.scale.width / 5 - this.healthBarBoss.messageWidth - 5, 5);
     })
   }
 
