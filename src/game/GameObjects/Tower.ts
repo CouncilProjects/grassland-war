@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps';
 import { ANIMATION_KEYS } from '../scenes/asset_mappings/animation_map';
 import { EntityHealthBar } from '../components/EntityHealthBar';
+import { CONFIG } from '../config';
 
 export class Tower extends Phaser.GameObjects.Container {
   declare body: Phaser.Physics.Arcade.Body;
@@ -59,7 +60,7 @@ export class Tower extends Phaser.GameObjects.Container {
     this.#interval -= delta;
     if (this.#interval <= 0) {
       this.#spawnFunction();
-      this.#interval = 6000;
+      this.#interval = CONFIG.TOWER_SPAWN_INTERVAL;
     }
   }
 

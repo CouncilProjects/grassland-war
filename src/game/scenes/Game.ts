@@ -14,21 +14,15 @@ import { BOSS_EVENTS } from '../../events/bossEvents';
 import { Tower } from '../GameObjects/Tower';
 import { getRegistry, REGISTRY_KEYS, REGISTRY_PAYLOAD, setRegistry } from '../../events/registry';
 import { Marker } from '../components/hud/Marker';
-
+import { CONFIG } from '../config';
 
 
 
 
 
 export class Game extends Scene {
-  LAVA_COUNT = 3;
-  GRAVEL_COUNT = 2;
-  BUFF_INTERVAL = 10 * 1000 //10 sec
-  NPC_INTERVAL = 3 * 1000;
-  NPC_SUMMON_TIME = 1.5 * 1000;
 
   #enviroment: { lava: MapElement[], gravel: MapElement[] } = { lava: [], gravel: [] };
-  #npcs: Npc[] = [];
 
   #npcGroup: GameObjects.Group;
 
@@ -43,7 +37,6 @@ export class Game extends Scene {
   #isGameOver: boolean;
 
 
-  MODERN_HUD_TEXT_CONFIG;
 
 
   #towers: Tower[] = [];
@@ -86,7 +79,7 @@ export class Game extends Scene {
     this.mapHeight = map.heightInPixels;
 
 
-    this.#npcs = [];
+
     this.#enviroment.gravel = [];
     this.#enviroment.lava = [];
     this.#buffs = [];
@@ -111,12 +104,12 @@ export class Game extends Scene {
 
     spawnWithoutOverlap(
       (x, y) => {
-        this.#towers.push(new Tower(this, x, y, 4, () => {
+        this.#towers.push(new Tower(this, x, y, CONFIG.TOWER_HEALTH, () => {
           spawnWithParticle(this, x, y, 1000, (x, y) => {
             this.makeNpc(x, y);
           })
         }));
-      }, [], 100, 4, { miny: 100, minx: 20, maxx: this.mapWidth - 20, maxy: this.mapHeight - 50 }
+      }, [], 100, CONFIG.TOWER_COUNT, { miny: 100, minx: 20, maxx: this.mapWidth - 20, maxy: this.mapHeight - 50 }
     );
 
 
@@ -129,7 +122,7 @@ export class Game extends Scene {
         ...this.#towers.map((tower) => tower.getBounds()),
         bossArea
       ]
-      , 100, this.LAVA_COUNT, { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100, strict: true }
+      , 100, CONFIG.LAVA_COUNT, { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100, strict: true }
     );
 
     spawnWithoutOverlap(
@@ -141,7 +134,7 @@ export class Game extends Scene {
         bossArea
       ],
       100,
-      this.GRAVEL_COUNT,
+      CONFIG.GRAVEL_COUNT,
       { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100 }
     );
 
@@ -178,7 +171,7 @@ export class Game extends Scene {
 
 
     this.#buffSpawnTimer = this.time.addEvent({
-      delay: this.BUFF_INTERVAL,
+      delay: CONFIG.BUFF_INTERVAL,
       loop: true,
       callback: () => {
         spawnWithoutOverlap(
@@ -335,7 +328,7 @@ export class Game extends Scene {
     setRegistry(this, REGISTRY_KEYS.OBJECIVES, { "boss": { x: this.#boss.x, y: this.#boss.y } });
 
     this.#npcSpwanTimer = this.time.addEvent({
-      delay: this.NPC_INTERVAL,
+      delay: CONFIG.NPC_INTERVAL,
       loop: true,
       callback: () => {
         spawnWithoutOverlap(
@@ -387,10 +380,10 @@ export class Game extends Scene {
 
     this.#boss.events.on(BOSS_EVENTS.SUMMON_FROM_LOCATION, () => {
       this.#boss_npcSpwanTimer = this.time.addEvent({
-        delay: this.NPC_INTERVAL,
+        delay: CONFIG.NPC_INTERVAL,
         loop: true,
         callback: () => {
-          spawnWithParticle(this, this.#boss.x, this.#boss.y, this.NPC_SUMMON_TIME, (x, y) => {
+          spawnWithParticle(this, this.#boss.x, this.#boss.y, CONFIG.NPC_SUMMON_TIME, (x, y) => {
             this.makeNpc(x, y);
           })
         }

@@ -6,6 +6,7 @@ import { TypedEventEmitter } from "../../events/typedEmmiter";
 import { Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
 import { EnviromentAffectable } from "../utils/Interfaces";
 import { orientationToVec, vecToOrientation } from "../utils/utils";
+import { CONFIG } from "../config";
 const startHp = 10;
 const startSpeed = 50;
 
@@ -33,9 +34,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
-    this.health = startHp;
-    setRegistry(scene, REGISTRY_KEYS.PLAYER_HP, { hp: startHp, max: startHp });
-    this.speed = startSpeed;
+    this.health = CONFIG.PLAYER_HEALTH;
+    setRegistry(scene, REGISTRY_KEYS.PLAYER_HP, { hp: this.health, max: this.health });
+    this.speed = CONFIG.PLAYER_SPEED;
     this.oriantation = "BOTTOM";
     this.state = PlayerState.IDLE;
     this.play(PLAYER_ORIENTED[this.oriantation].walk);

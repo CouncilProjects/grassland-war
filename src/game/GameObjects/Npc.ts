@@ -4,6 +4,7 @@ import { EnviromentAffectable } from "../utils/Interfaces";
 import { vecToOrientation } from "../utils/utils";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
+import { CONFIG } from "../config";
 
 
 
@@ -35,8 +36,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y);
-    this.speed = 30;
-    this.health = 1;
+    this.speed = CONFIG.CHASER_NPC_SPEED;
+    this.health = CONFIG.CHASER_NPC_HEALTH;
     this.oriantation = "BOTTOM";
 
     this.#npcSprite = scene.add.sprite(0, 0, texture);
@@ -120,7 +121,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
         this.damagePlayer = true;
       }
     }
-    this.attackCD = 2000;
+    this.attackCD = CONFIG.CHASER_NPC_ATTACK_CD;
     this.#explodingSprite.visible = true;
     this.#explodingSprite.play(ANIMATION_KEYS.NPC.ATTACK);
     this.#explodingSprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, damagephase)

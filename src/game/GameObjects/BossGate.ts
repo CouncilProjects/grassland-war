@@ -5,6 +5,7 @@ import { TypedEventEmitter } from "../../events/typedEmmiter";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { Hittable } from "../utils/Interfaces";
+import { CONFIG } from "../config";
 
 
 export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
@@ -18,7 +19,7 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, ASSET_KEYS.BOSS_SHEET);
 
-    this.health = 20;
+    this.health = CONFIG.BOSS_HEALTH;
 
 
 
