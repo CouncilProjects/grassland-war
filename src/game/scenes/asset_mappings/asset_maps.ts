@@ -17,7 +17,16 @@ export const ASSET_KEYS = Object.freeze({
   EXPLOSION: 'npc-explod-attack',
 
   JOYSTICKBASE: 'joybase',
-  JOYSTICKTHUMB: 'joythumb'
+  JOYSTICKTHUMB: 'joythumb',
+
+  PICKUP_SOUND: 'pickupsound',
+  PLAYER_HURT_SOUND: 'playerhurtsound',
+  PLAYER_ATTACK_SOUND: 'playerattacksound',
+  NPC_ATTACK_SOUND: 'npcattacksound',
+
+  BOSS_HURT_SOUND: 'boss_hurt_sound',
+  BG_MUSIC: 'backgroundmusic',
+  BG_BOSS_MUSIC: 'bgbossmusic',
 
 });
 
@@ -36,6 +45,40 @@ type asset = {
   key: AssetKey,
   path: string
 }
+
+export const AUDIO_ASSETS: asset[] = [
+  {
+    key: ASSET_KEYS.PICKUP_SOUND,
+    path: 'assets/audio/pickup.webm'
+  },
+  {
+    key: ASSET_KEYS.PLAYER_HURT_SOUND,
+    path: 'assets/audio/hurt.webm'
+  },
+  {
+    key: ASSET_KEYS.NPC_ATTACK_SOUND,
+    path: 'assets/audio/npcAttack.webm'
+  },
+  {
+    key: ASSET_KEYS.PLAYER_ATTACK_SOUND,
+    path: 'assets/audio/attack.webm'
+  },
+  {
+    key: ASSET_KEYS.BOSS_HURT_SOUND,
+    path: 'assets/audio/pain.webm'
+  },
+  {
+    key: ASSET_KEYS.BG_MUSIC,
+    path: 'assets/audio/bg.webm',
+  },
+  {
+    key: ASSET_KEYS.BG_BOSS_MUSIC,
+    path: 'assets/audio/bgboss.webm'
+  }
+
+
+
+]
 
 export const TILEMAP_ASSETS = {
   [TILEMAP_ASSET_KEYS.TILESET]: "assets/tilemap/basictiles.png",

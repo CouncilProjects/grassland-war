@@ -1,6 +1,6 @@
 import { Scene } from "phaser";
 import { SCENE_KEYS } from "../../Scene_Keys";
-import { ASSET_KEYS, ASSETS, SPRITESHEETS, TILEMAP_ASSET_KEYS, TILEMAP_ASSETS } from "./asset_mappings/asset_maps";
+import { ASSET_KEYS, ASSETS, AUDIO_ASSETS, SPRITESHEETS, TILEMAP_ASSET_KEYS, TILEMAP_ASSETS } from "./asset_mappings/asset_maps";
 import { ANIMATION_ASSETS } from "./asset_mappings/animation_map";
 
 
@@ -31,6 +31,12 @@ export class PreloadScene extends Scene {
         }
       })
     })
+
+    //INFO: src https://docs.phaser.io/phaser/concepts/audio
+    AUDIO_ASSETS.forEach((audioAsset) => {
+      this.load.audio(audioAsset.key, audioAsset.path);
+    });
+
   }
 
   create() {

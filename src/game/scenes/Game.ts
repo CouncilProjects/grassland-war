@@ -5,7 +5,7 @@ import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
 import { Npc } from '../GameObjects/Npc';
 import { Player } from '../GameObjects/Player';
 import { getTextConf, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
-import { ASSET_KEYS, TILEMAP_ASSET_KEYS } from './asset_mappings/asset_maps';
+import { ASSET_KEYS, AUDIO_ASSETS, TILEMAP_ASSET_KEYS } from './asset_mappings/asset_maps';
 import { PLAYER_EVENTS } from '../../events/playerEvents';
 import { FIRE_ORIENTED } from './asset_mappings/oriantation_ani_map';
 import { InputManager } from '../components/InputManager';
@@ -38,6 +38,9 @@ export class Game extends Scene {
 
   MODERN_HUD_TEXT_CONFIG;
 
+  bgMusic;
+  bossBgMusic;
+
 
 
 
@@ -65,6 +68,12 @@ export class Game extends Scene {
     let descktop = this.sys.game.device.os.desktop;
     this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
     console.log(descktop);
+
+
+    this.bgMusic = this.sound.add(ASSET_KEYS.BG_MUSIC, { loop: true, volume: 0.1 });
+    this.bossBgMusic = this.sound.add(ASSET_KEYS.BG_BOSS_MUSIC, { loop: true, volume: 0.2 });
+
+    this.bgMusic.play();
 
     this.#input = new InputManager(this, descktop);
 
@@ -213,6 +222,9 @@ export class Game extends Scene {
     })
 
     this.physics.add.collider(this.#buffs, this.#player, (buff, player) => {
+      this.sound.play(ASSET_KEYS.PICKUP_SOUND);
+      this.sound.play(ASSET_KEYS.PICKUP_SOUND);
+
       (buff as MapBuff).applyEffect(
         (buff as MapBuff).buffType == "FREEZE"
           ? this.#npcGroup.getChildren() as Npc[]
@@ -228,6 +240,7 @@ export class Game extends Scene {
       if (npc.canAttack()) {
 
         npc.didAttack();
+        this.sound.play(ASSET_KEYS.NPC_ATTACK_SOUND);
       }
       if (npc.canDamage()) {
         this.#player.applyDamage(-1, () => { this.handleGameOver() });
@@ -275,6 +288,7 @@ export class Game extends Scene {
 
 
     this.#player.events.on(PLAYER_EVENTS.ACTIVATE_DAMAGE, (args) => {
+      this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
       this.#playerAttackZone.setFrame(FIRE_ORIENTED[args.ori].animation);
       this.#playerAttackZone.flipX = FIRE_ORIENTED[args.ori].flipX;
       this.#playerAttackZone.enableBody(true, args.coords.centerX, args.coords.centerY, true, true);
@@ -319,6 +333,8 @@ export class Game extends Scene {
 
   enterBossStage() {
     console.log("ENTERING BOSS STAGE");
+    this.bgMusic.pause();
+    this.bossBgMusic.play();
     this.#boss = new BossGate(this, this.mapWidth / 2, this.mapHeight / 2);
 
     let objectives = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
@@ -336,7 +352,7 @@ export class Game extends Scene {
       callback: () => {
         spawnWithoutOverlap(
           (x, y) => {
-            spawnWithParticle(this, x, y, this.NPC_SUMMON_TIME, (x, y) => {
+            spawnWithParticle(this, x, y, CONFIG.NPC_SUMMON_TIME, (x, y) => {
               this.makeNpc(x, y);
             })
           },
@@ -370,10 +386,10 @@ export class Game extends Scene {
         24,
         args.ammount,
         {
-          minx: 24,
-          miny: 24,
-          maxx: this.scale.width - 24,
-          maxy: this.scale.height - 24,
+          minx: this.cameras.main.worldView.x + 24,
+          miny: this.cameras.main.worldView.y + 24,
+          maxx: this.cameras.main.worldView.x + this.cameras.main.width - 24,
+          maxy: this.cameras.main.worldView.y + this.cameras.main.height - 24,
           always: true,
           strict: true
         }
@@ -452,6 +468,9 @@ export class Game extends Scene {
       // Clean up window/manager listener before restarting
       window.removeEventListener("keydown", restartListener);
       window.removeEventListener('pointerdown', restartListener);
+
+      this.bossBgMusic.stop();
+      this.bgMusic.stop();
 
       this.scene.restart();
 

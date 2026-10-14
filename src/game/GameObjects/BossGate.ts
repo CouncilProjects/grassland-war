@@ -43,12 +43,15 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     if (this.health == 15 || this.health == 19) {
       this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND);
       this.once('animationcomplete', () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 5 + Phaser.Math.Between(-1, 3) });
       })
     } else if (this.health == 10) {
       this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND);
+
       this.once('animationcomplete', () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.SUMMON_FROM_LOCATION, null);
@@ -56,6 +59,8 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
       })
     } else if (this.health == 5) {
       this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND);
+
       this.once('animationcomplete', () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
