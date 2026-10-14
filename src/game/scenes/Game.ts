@@ -217,6 +217,11 @@ export class Game extends Scene {
 
     this.physics.add.collider(this.#towers, this.#player);
 
+    this.physics.add.overlap(this.#enviroment.lava, this.#npcGroup, (obj1, obj2) => {
+      let npc = obj2 as Npc;
+      npc.affectSpeed(CONFIG.CHASER_NPC_LAVA_SPEED_BOOST);
+    })
+
     this.physics.add.overlap(this.#enviroment.gravel, this.#player, (gravel, player) => {
       (gravel as MapElement).applyEffect(this.#player);
     })

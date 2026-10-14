@@ -13,6 +13,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
 
   private speed: number;
+  private currentFrameSpeed: number;
+
   private health: number;
   private oriantation: Orientation;
 
@@ -37,6 +39,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y);
     this.speed = CONFIG.CHASER_NPC_SPEED;
+    this.currentFrameSpeed = this.speed;
     this.health = CONFIG.CHASER_NPC_HEALTH;
     this.oriantation = "BOTTOM";
 
@@ -85,6 +88,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.#target = target;
     this.health = 1;
     this.attackCD = 0;
+    this.affectBaseSpeed(0, 3000, (og) => 40);
     this.init = true;
   }
 
@@ -125,9 +129,14 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.attackCD = CONFIG.CHASER_NPC_ATTACK_CD;
     this.#explodingSprite.visible = true;
     this.#explodingSprite.play(ANIMATION_KEYS.NPC.ATTACK);
+    this.body?.setOffset(-12, -8);
+
+    this.body?.setSize(24, 24);
     this.#explodingSprite.on(Phaser.Animations.Events.ANIMATION_UPDATE, damagephase)
     this.#explodingSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
       this.#explodingSprite.visible = false;
+      this.body?.setSize(16, 16);
+      this.body?.setOffset(-8, -4);
       this.damagePlayer = false;
       this.#explodingSprite.off(Phaser.Animations.Events.ANIMATION_UPDATE, damagephase);
     })
@@ -141,10 +150,12 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.handleAnimation();
 
     if (this.attackCD == 0 && Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
-      this.scene.physics.moveToObject(this, this.#target, this.speed);
+      this.scene.physics.moveToObject(this, this.#target, this.currentFrameSpeed);
     } else {
       this.body?.stop();
     }
+
+    this.currentFrameSpeed = this.speed;
   }
 
 
@@ -195,7 +206,11 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   }
 
   affectSpeed(speedDelta: number, specialApplication?: (originSpeed: number, current: number) => number): void {
-
+    if (specialApplication) {
+      this.currentFrameSpeed = specialApplication(this.speed, this.currentFrameSpeed);
+    } else {
+      this.currentFrameSpeed += speedDelta;
+    }
   }
 
   teleport(x: number, y: number): void {
