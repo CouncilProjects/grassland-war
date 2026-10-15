@@ -64,7 +64,11 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
       this.once('animationcomplete', () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
-        this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 10 + Phaser.Math.Between(0, 4) });
+        this.scene.time.delayedCall(1000, () => {
+
+          this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 10 + Phaser.Math.Between(0, 4) });
+        });
+
       })
     }
 
