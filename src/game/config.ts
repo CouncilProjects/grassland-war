@@ -1,7 +1,7 @@
 
 export const CONFIG = Object.freeze({
-  LAVA_COUNT: 3,
-  GRAVEL_COUNT: 2,
+  LAVA_COUNT: 6,
+  GRAVEL_COUNT: 4,
 
   BUFF_INTERVAL: 10 * 1000, //10 sec
   NPC_INTERVAL: 3 * 1000,
