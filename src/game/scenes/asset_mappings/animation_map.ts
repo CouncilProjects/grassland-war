@@ -154,7 +154,7 @@ export const ANIMATION_ASSETS: AnimationAsset[] = [
   },
   {
     key: ANIMATION_KEYS.NPC.ATTACK,
-    frameRate: 6,
+    frameRate: 8,
     repeat: 0,
     source: ASSET_KEYS.EXPLOSION,
     start: 0,
