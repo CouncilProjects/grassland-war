@@ -5,5 +5,6 @@ export const SCENE_KEYS = {
   PRELOAD: 'preload-scene',
   HUD: 'HUD-SCENE',
   BOOT: 'boot-scenekey',
+  TUTORIAL: 'tutorial-scene',
   TEST: 'TEST-SCENE'
 }

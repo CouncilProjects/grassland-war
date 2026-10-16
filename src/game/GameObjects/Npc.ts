@@ -59,7 +59,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
 
 
-    // automatically added to the scene via group scene.add.existing(this);
+    //NOTE: scene.add.existing(this); is not needed when working with phaser groups, if used standalone then it needs to be manually called
     scene.physics.add.existing(this);
 
     this.add([this.#npcSprite, this.#explodingSprite]);
