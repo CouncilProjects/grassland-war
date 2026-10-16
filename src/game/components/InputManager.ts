@@ -10,6 +10,7 @@ export class InputManager {
     A: Phaser.Input.Keyboard.Key;
     S: Phaser.Input.Keyboard.Key;
     D: Phaser.Input.Keyboard.Key;
+    J: Phaser.Input.Keyboard.Key;
   };
 
   inputVector: Phaser.Math.Vector2;
@@ -51,7 +52,7 @@ export class InputManager {
   getInput() {
     let playerx = this.isLeft() ? -1 : this.isRight() ? 1 : 0;
     let playery = this.isUp() ? -1 : this.isDown() ? 1 : 0;
-    let attackCommand = this.cursors.space.isDown || this.attackOn;
+    let attackCommand = this.cursors.space.isDown || this.wasd.J.isDown || this.attackOn;
 
     this.inputVector.set(playerx, playery);
 
@@ -179,11 +180,13 @@ export class InputManager {
       A: Input.Keyboard.KeyCodes.A,
       S: Input.Keyboard.KeyCodes.S,
       D: Input.Keyboard.KeyCodes.D,
+      J: Input.Keyboard.KeyCodes.J
     }) as {
       W: Input.Keyboard.Key;
       A: Input.Keyboard.Key;
       S: Input.Keyboard.Key;
       D: Input.Keyboard.Key;
+      J: Input.Keyboard.Key;
     };
   }
 
