@@ -1,7 +1,16 @@
+import { Game } from 'phaser';
 import StartGame from './game/main';
 
-document.addEventListener('DOMContentLoaded', () => {
 
-    StartGame('game-container');
+export let game: Game;
+
+document.addEventListener('DOMContentLoaded', () => {
+  console.log("hi");
+
+  game = StartGame('game-container');
 
 });
+
+export const getGame = () => {
+  return game;
+}

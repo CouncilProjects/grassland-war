@@ -27,6 +27,7 @@ export const ASSET_KEYS = Object.freeze({
   BOSS_HURT_SOUND: 'boss_hurt_sound',
   BG_MUSIC: 'backgroundmusic',
   BG_BOSS_MUSIC: 'bgbossmusic',
+  MENU_MUSIC: 'menumisic'
 
 });
 
@@ -74,6 +75,10 @@ export const AUDIO_ASSETS: asset[] = [
   {
     key: ASSET_KEYS.BG_BOSS_MUSIC,
     path: 'assets/audio/bgboss.webm'
+  },
+  {
+    key: ASSET_KEYS.MENU_MUSIC,
+    path: 'assets/audio/menuMusic.webm'
   }
 
 

@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/style.css">
-    <title>Phaser - Template</title>
+    <title>Grassland - War</title>
 
     <style>
       /* Ensure full screen height chain from html down to canvas */
@@ -25,13 +25,29 @@
         -webkit-user-select: none;
         user-select: none;
       }
+
+      buttonTest {
+        display:block;
+        position:absolute;
+      }
     </style>
 </head>
 
 <body>
-    <div id="app">
+    <div id="app" style="position:relative">
         <div id="game-container"></div>
+
+        <div id="UIMainMenu" class="main-ui-menu">
+          <h1>Grassland wars</h1>
+          <label id="progressLabel" for="progressBar" hidden='true'>Asset load progress:</label>
+          <progress hidden="true" id="progressBar" max="100" value="0"></progress>
+          <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
+          <button hidden="true" id="startGameBtn" class="basic-btn" type="">Start game</button>
+          <button hidden="true" id="startTutBtn" class="basic-btn" type="">Start tutorial</button>
+        </div>
     </div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/UI-Controller.ts"></script>
+    <script async type="module" src="/src/main.ts"></script>
+    
 </body>
 </html>

@@ -11,25 +11,12 @@ export class PreloadScene extends Scene {
   }
 
   preload() {
-    this.add.image(this.scale.width / 2, this.scale.height / 2, ASSET_KEYS.GRASS);
+    //this.add.image(this.scale.width / 2, this.scale.height / 2, ASSET_KEYS.GRASS);
 
-    let text1 = this.add.text(this.scale.width / 2, this.scale.height / 2, "Loading...", { color: "#000000", fontSize: 15 }).setOrigin(0.5);
 
-    let text2 = this.add.text(this.scale.width / 2, (this.scale.height / 2) + text1.height, "0/100", { color: '#f0f045', fontSize: 15 }).setOrigin(0.5);
-
+    // send loading progress to the DOM ui
     this.load.on(Loader.Events.PROGRESS, (progress) => {
-
-      text2.setText(`${Math.floor(progress * 100)}% complete`);
-      if (progress == 1) {
-        console.log("Done");
-        text1.setColor("#fff0f0");
-        text1.setBackgroundColor("#0f0f0f");
-        text1.setFontSize(20);
-        text1.setText("press to start");
-        this.input.addListener(Input.Events.POINTER_DOWN, () => {
-          this.scene.start(SCENE_KEYS.MAIN_SCENE);
-        })
-      }
+      window.dispatchEvent(new CustomEvent("phaserLoadProgress", { detail: { progress: progress } }));
     })
 
     ASSETS.forEach((asset) => {
