@@ -5,6 +5,7 @@ import { getRegistry, REGISTRY_KEYS } from "../../events/registry";
 import { Marker } from "../components/hud/Marker";
 import { getTextConf } from "../utils/utils";
 import { setTheme } from "@tauri-apps/api/app";
+import { showUImenu } from "../../UI-Controller";
 
 
 
@@ -19,10 +20,14 @@ export class HUD extends Scene {
   private healthBarPlayer: HealthBar;
   private healthBarBoss: HealthBar;
 
+  exitButton;
+
 
   create() {
+    console.log("calling hud");
     this.healthBarPlayer = new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
     let text = new GameObjects.Text(this, 0, 0, "Boss", getTextConf(this)).width;
+    console.log(getRegistry(this, REGISTRY_KEYS.BOSS_HP));
     this.healthBarBoss = new HealthBar(this, this.scale.width - (this.scale.width / 5) - text - 5, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233, "Boss");
 
     let objectives = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
@@ -60,11 +65,79 @@ export class HUD extends Scene {
 
       this.healthBarBoss.setPosition(this.scale.width - this.scale.width / 5 - this.healthBarBoss.messageWidth - 5, 5);
     })
+
+    this.exitButton = this.add.container(20, this.cameras.main.height - 20).setDepth(100);
+
+    let exitBg = this.add.circle(0, 0, 15, 0x334155).setInteractive({ useHandCursor: true });
+
+    // Add the word "EXIT" centered inside the circle
+    let exitText = this.add.text(0, 0, 'EXIT', {
+      fontFamily: 'Arial',
+      fontSize: '10px',
+      fontStyle: 'bold',
+      color: '#f9f9f9',
+      align: 'center'
+    }).setOrigin(0.5, 0.5); // Center the text's anchor point on (0, 0)
+
+    this.exitButton.add([exitBg, exitText]);
+
+
+    // Interactivity
+    exitBg.on('pointerdown', (pointer, _x, _y, event) => {
+      event.stopPropagation();
+      this.input.stopPropagation();
+      this.exitToMenu();
+    });
+    exitBg.on('pointerover', () => exitBg.setFillStyle(0x475569));
+    exitBg.on('pointerout', () => exitBg.setFillStyle(0x334155));
+  }
+
+  notifyEnd(message?: string) {
+
+    let desk = this.sys.game.device.os.desktop;
+    let conf = getTextConf(this);
+
+    const text = this.add.text(this.cameras.main.worldView.centerX, this.cameras.main.worldView.centerY, message ?? "Game over", conf)
+      .setOrigin(0.5)
+      .setDepth(5);
+
+    const text2 = this.add.text(this.cameras.main.worldView.centerX, this.cameras.main.worldView.centerY + text.height, desk ? "Press Q to restart" : "Press anywhere on the screen to restart", conf)
+      .setOrigin(0.5)
+      .setDepth(5);
+
+    if (this.sys.game.device.os.desktop) {
+      this.input.keyboard.on('keydown-Q', this.restartGameloop);
+    } else {
+      this.input.on('pointerdown', this.restartGameloop);
+
+    }
+  }
+
+  private restartGameloop = () => {
+    this.input.off('pointerdown', this.restartGameloop);
+    this.input.keyboard.off('keydown-Q', this.restartGameloop);
+    let gameScene = this.scene.get(SCENE_KEYS.MAIN_SCENE);
+    gameScene.scene.restart();
+  }
+
+  private exitToMenu = () => {
+    this.scene.stop(SCENE_KEYS.MAIN_SCENE);
+    //this.scene.start(SCENE_KEYS.PRELOAD);
+    this.scene.stop();
+    showUImenu();
   }
 
   update(time: number, delta: number): void {
     let gameScene = this.scene.get(SCENE_KEYS.MAIN_SCENE);
-    let cam = gameScene.cameras.main;
+    if (!gameScene || !gameScene.scene.isActive()) {
+      return;
+    }
+
+    const cam = gameScene.cameras?.main;
+
+    if (!cam) {
+      return;
+    }
     this.markers.forEach((marker) => {
       marker.mark.update(cam.worldView.x, cam.worldView.y, cam.width, cam.height);
 

@@ -1,4 +1,4 @@
-import { Geom, Scene, Time, GameObjects, Scale } from 'phaser';
+import { Geom, Scene, Time, GameObjects, Scale, Scenes } from 'phaser';
 import { SCENE_KEYS } from '../../Scene_Keys';
 import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
@@ -15,6 +15,7 @@ import { Tower } from '../GameObjects/Tower';
 import { getRegistry, REGISTRY_KEYS, REGISTRY_PAYLOAD, setRegistry } from '../../events/registry';
 import { Marker } from '../components/hud/Marker';
 import { CONFIG } from '../config';
+import { HUD } from './Hud';
 
 
 
@@ -41,6 +42,8 @@ export class Game extends Scene {
   bgMusic;
   bossBgMusic;
 
+  exitButton;
+
 
 
 
@@ -55,6 +58,8 @@ export class Game extends Scene {
   mapWidth: number;
   mapHeight: number;
 
+  hud;
+
 
 
 
@@ -68,6 +73,8 @@ export class Game extends Scene {
     let descktop = this.sys.game.device.os.desktop;
     this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
     console.log(descktop);
+
+    this.sound.stopAll();
 
 
     this.bgMusic = this.sound.add(ASSET_KEYS.BG_MUSIC, { loop: true, volume: 0.1 });
@@ -103,6 +110,8 @@ export class Game extends Scene {
       //INFO: if using key phaser automatically populates the group, using defaultKye just means it will use that texture when the time comes.
       defaultKey: ASSET_KEYS.NPC_WALK_ANI_SHEET
     })
+
+
 
 
 
@@ -305,9 +314,16 @@ export class Game extends Scene {
 
 
     this.scene.launch(SCENE_KEYS.HUD);
+    this.scene.bringToTop(SCENE_KEYS.HUD);
     this.#isGameOver = false;
 
+    //WARN: This works on the global scale manager, thus needs manual cleanup
     this.scale.on(Scale.Events.RESIZE, this.resizeCamera, this);
+    this.events.once(Scenes.Events.SHUTDOWN, () => {
+      //NOTE: clean the boss registry so that boss bar does not appear upon reentry from menu
+      this.registry.remove(REGISTRY_KEYS.BOSS_HP);
+      this.scale.off(Scale.Events.RESIZE, this.resizeCamera);
+    })
   }
 
 
@@ -444,9 +460,10 @@ export class Game extends Scene {
       let boss = obj2 as BossGate;
       boss.applyDamage(1, () => { this.handleGameOver("You win") });
     })
-
-
   }
+
+
+
 
 
 
@@ -454,38 +471,15 @@ export class Game extends Scene {
     this.#isGameOver = true;
 
 
+
     this.registry.remove(REGISTRY_KEYS.BOSS_HP);
 
-    const text = this.add.text(this.cameras.main.worldView.centerX, this.cameras.main.worldView.centerY, message ?? "Game over", this.MODERN_HUD_TEXT_CONFIG)
-      .setOrigin(0.5)
-      .setDepth(5);
+    console.log("just removed it");
 
-    const text2 = this.add.text(this.cameras.main.worldView.centerX, this.cameras.main.worldView.centerY + text.height, this.sys.game.device.os.desktop ? "Press Q to restart" : "Press anywhere on the screen to restart", this.MODERN_HUD_TEXT_CONFIG)
+    console.log(this.registry.get(REGISTRY_KEYS.BOSS_HP));
 
-      .setOrigin(0.5)
-      .setDepth(5);
+    (this.scene.get(SCENE_KEYS.HUD) as HUD).notifyEnd(message);
 
-    // Global event listener attached to keyboard manager
-    // HACK: this is needed to i can still get the Q key after scene pause.
-    const restartListener = (event: KeyboardEvent | PointerEvent) => {
-
-      if ('key' in event && event.key.toLowerCase() !== "q") return
-      // Clean up window/manager listener before restarting
-      window.removeEventListener("keydown", restartListener);
-      window.removeEventListener('pointerdown', restartListener);
-
-      this.bossBgMusic.stop();
-      this.bgMusic.stop();
-
-      this.scene.restart();
-
-    };
-
-    window.addEventListener("keydown", restartListener);
-    if (!this.sys.game.device.os.desktop) {
-      window.addEventListener("pointerdown", restartListener);
-
-    }
 
     this.scene.pause();
   }
