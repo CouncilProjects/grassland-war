@@ -4,11 +4,12 @@ import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps.ts';
 
 
 export function getTextConf(scene: Phaser.Scene) {
+  console.log("Scene : " + scene);
   let isDesk = scene.sys.game.device.os.desktop;
 
   return {
     fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-    fontSize: !isDesk ? '12px' : '24px',
+    fontSize: !isDesk ? '12px' : '17px',
     fontStyle: '700', // Bold weight
     color: '#ffffff',
     stroke: '#0f172a', // Dark slate outline for high contrast
@@ -22,6 +23,7 @@ export function getTextConf(scene: Phaser.Scene) {
       fill: true,
     },
     padding: { x: 0, y: 0 }, // Prevents text/shadow clipping at edges
+
   } as Phaser.Types.GameObjects.Text.TextStyle
 
 
