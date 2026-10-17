@@ -16,6 +16,7 @@ import { getRegistry, REGISTRY_KEYS, REGISTRY_PAYLOAD, setRegistry } from '../..
 import { Marker } from '../components/hud/Marker';
 import { CONFIG } from '../config';
 import { HUD } from './Hud';
+import { currentSettings, DOMTimerLabel } from '../../UI-Controller';
 
 
 
@@ -85,8 +86,9 @@ export class Game extends Scene {
     this.sound.stopAll();
 
 
-    this.bgMusic = this.sound.add(ASSET_KEYS.BG_MUSIC, { loop: true, volume: 0.1 });
-    this.bossBgMusic = this.sound.add(ASSET_KEYS.BG_BOSS_MUSIC, { loop: true, volume: 0.2 });
+    this.bgMusic = this.sound.add(ASSET_KEYS.BG_MUSIC, { loop: true, volume: currentSettings.masterVolume * currentSettings.bgmVolume });
+
+    this.bossBgMusic = this.sound.add(ASSET_KEYS.BG_BOSS_MUSIC, { loop: true, volume: currentSettings.bgmVolume * currentSettings.masterVolume });
 
     this.bgMusic.play();
 
@@ -244,8 +246,7 @@ export class Game extends Scene {
     })
 
     this.physics.add.collider(this.#buffs, this.#player, (buff, player) => {
-      this.sound.play(ASSET_KEYS.PICKUP_SOUND);
-      this.sound.play(ASSET_KEYS.PICKUP_SOUND);
+      this.sound.play(ASSET_KEYS.PICKUP_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
 
       (buff as MapBuff).applyEffect(
         (buff as MapBuff).buffType == "FREEZE"
@@ -262,7 +263,7 @@ export class Game extends Scene {
       if (npc.canAttack()) {
 
         npc.didAttack();
-        this.sound.play(ASSET_KEYS.NPC_ATTACK_SOUND);
+        this.sound.play(ASSET_KEYS.NPC_ATTACK_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
       }
       if (npc.canDamage()) {
         this.#player.applyDamage(-1, () => { this.handleGameOver() });
@@ -310,7 +311,7 @@ export class Game extends Scene {
 
 
     this.#player.events.on(PLAYER_EVENTS.ACTIVATE_DAMAGE, (args) => {
-      this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
+      this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
       this.#playerAttackZone.setFrame(FIRE_ORIENTED[args.ori].animation);
       this.#playerAttackZone.flipX = FIRE_ORIENTED[args.ori].flipX;
       this.#playerAttackZone.enableBody(true, args.coords.centerX, args.coords.centerY, true, true);

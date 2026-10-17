@@ -4,6 +4,7 @@ import { SCENE_KEYS } from "./Scene_Keys";
 import { ASSET_KEYS } from "./game/scenes/asset_mappings/asset_maps";
 
 let game: Game;
+let activeMusic;
 
 console.log("hello");
 let startGameButton = document.getElementById("startGameBtn") as HTMLButtonElement;
@@ -12,22 +13,43 @@ let uiMenu: HTMLDivElement = document.getElementById("UIMainMenu") as HTMLDivEle
 let progressBar = document.getElementById("progressBar") as HTMLProgressElement;
 let progressLabelNoboot = document.getElementById("progressLabelNOboot") as HTMLLabelElement;
 let progressLabel = document.getElementById("progressLabel") as HTMLLabelElement;
+let settingsButton = document.getElementById("settingsBtn") as HTMLButtonElement;
+let settingsMenu = document.getElementById("ui-settings-menu") as HTMLDivElement;
+
+
+
 startGameButton.hidden = true;
 startTutorialButton.hidden = true;
 progressBar.hidden = true;
 
 export function showUImenu() {
+  settingsMenu.hidden = true;
   uiMenu.style.display = 'flex';
-  if (game) {
-    console.log(game.sound.isPlaying(ASSET_KEYS.MENU_MUSIC));
+
+  if (game && game.sound && game.cache.audio.exists(ASSET_KEYS.MENU_MUSIC)) {
     if (game.sound.isPlaying(ASSET_KEYS.MENU_MUSIC)) return;
+
     game.sound.stopAll();
-    game.sound.play(ASSET_KEYS.MENU_MUSIC);
+
+    // Play and capture the returned sound instance reference
+    activeMusic = game.sound.add(ASSET_KEYS.MENU_MUSIC, {
+      loop: true,
+      volume: currentSettings.masterVolume * currentSettings.bgmVolume
+    });
+    activeMusic.play();
   }
 }
 
 showUImenu();
 
+function showSettingsMenu() {
+  uiMenu.style.display = 'none';
+  settingsMenu.hidden = false;
+}
+
+settingsButton.addEventListener('click', showSettingsMenu);
+
+let soundDecoded = false;
 
 window.addEventListener('phaserLoadProgress', ((e: CustomEvent) => {
   console.log(e.detail.progress);
@@ -43,6 +65,8 @@ window.addEventListener('phaserAssetsFullyLoaded', ((e: CustomEvent) => {
   loadComplete();
   //progressLabel.textContent = `Loading ${Math.floor(e.detail.progress) * 100}% complete`;
 }) as EventListener);
+
+
 function loadComplete() {
   startGameButton.hidden = false;
   startTutorialButton.hidden = false;
@@ -63,3 +87,155 @@ function loadComplete() {
 }
 
 
+
+
+const masterVolInput = document.getElementById("master-vol") as HTMLInputElement;
+const bgmVolInput = document.getElementById("bgm-vol") as HTMLInputElement;
+const sfxVolInput = document.getElementById("sfx-vol") as HTMLInputElement;
+const difficultySelect = document.getElementById("difficulty") as HTMLSelectElement;
+
+const saveBtn = document.querySelector(".save-btn") as HTMLButtonElement;
+const cancelBtn = document.querySelector(".cancel-btn") as HTMLButtonElement;
+const exitBtn = document.querySelector(".exit-btn") as HTMLButtonElement;
+
+
+type GameSettings = {
+  masterVolume: number;
+  bgmVolume: number;
+  sfxVolume: number;
+  difficulty: string;
+}
+
+export let currentSettings: GameSettings = { difficulty: 'easy', masterVolume: 1, bgmVolume: 1, sfxVolume: 1 };
+let dirtyCopy: GameSettings;
+function loadSettins() {
+  let local = localStorage.getItem("phaser-game-settings")
+  if (local != null) {
+    currentSettings = JSON.parse(local) as GameSettings;
+  }
+
+  dirtyCopy = { ...currentSettings };
+}
+
+
+
+
+function check() {
+  console.log("called");
+  if (JSON.stringify(dirtyCopy) != JSON.stringify(currentSettings)) {
+    saveBtn.hidden = false;
+    cancelBtn.hidden = false;
+  }
+}
+
+loadSettins();
+
+function setInputs(currentSettings: GameSettings) {
+  masterVolInput.value = (currentSettings.masterVolume * 100).toString();
+  bgmVolInput.value = (currentSettings.bgmVolume * 100).toString();
+  sfxVolInput.value = (currentSettings.sfxVolume * 100).toString();
+  difficultySelect.value = currentSettings.difficulty;
+}
+
+masterVolInput.addEventListener("input", (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  currentSettings.masterVolume = Number(target.value) / 100;
+
+  if (activeMusic) {
+    activeMusic.volume = currentSettings.masterVolume * currentSettings.bgmVolume;
+  }
+
+  check();
+});
+
+bgmVolInput.addEventListener("input", (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  currentSettings.bgmVolume = Number(target.value) / 100;
+
+  if (activeMusic) {
+    activeMusic.volume = currentSettings.masterVolume * currentSettings.bgmVolume;
+  }
+
+  check();
+});
+
+sfxVolInput.addEventListener("input", (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  currentSettings.sfxVolume = Number(target.value) / 100;
+  check();
+  console.log("SFX Volume changed:", currentSettings.sfxVolume);
+});
+
+difficultySelect.addEventListener("change", (event: Event) => {
+  const target = event.target as HTMLSelectElement;
+  currentSettings.difficulty = target.value;
+  check();
+  console.log("Difficulty changed:", currentSettings.difficulty);
+});
+
+// 4. Hook up Save and Cancel buttons
+saveBtn.addEventListener("click", () => {
+  // Save to localStorage or send to backend
+  localStorage.setItem("gameSettings", JSON.stringify(currentSettings));
+  loadSettins();
+  saveBtn.hidden = true;
+  cancelBtn.hidden = true;
+
+  // TODO: Hide settings menu / resume game
+});
+
+cancelBtn.addEventListener("click", () => {
+  setInputs(dirtyCopy);
+  saveBtn.hidden = true;
+  cancelBtn.hidden = true;
+
+  // TODO: Hide settings menu / resume game
+});
+
+exitBtn.addEventListener('click', () => {
+  showUImenu();
+})
+
+export class DOMTimerLabel {
+  timerElement;
+  seconds;
+  constructor(elementId: string) {
+    this.timerElement = document.getElementById(elementId) as HTMLDivElement;
+    this.seconds = 0;
+  }
+
+  // Reveal the timer element
+  reveal() {
+    this.timerElement.classList.remove('hidden');
+  }
+
+  // Hide the timer element
+  hide() {
+    this.timerElement.classList.add('hidden');
+  }
+
+  // Adds +1 to seconds and updates the display (called by Phaser)
+  increment() {
+    this.seconds++;
+    this.updateDisplay();
+  }
+
+  // Reset the timer back to 0
+  reset() {
+    this.seconds = 0;
+    this.updateDisplay();
+  }
+
+  // Converts total seconds into H:MM:SS and updates the DOM text
+  updateDisplay() {
+    const hrs = Math.floor(this.seconds / 3600);
+    const mins = Math.floor((this.seconds % 3600) / 60);
+    const secs = this.seconds % 60;
+
+    // Zero-pad minutes and seconds so they always show 2 digits (e.g., 05 instead of 5)
+    const formattedMins = String(mins).padStart(2, '0');
+    const formattedSecs = String(secs).padStart(2, '0');
+
+    this.timerElement.textContent = `Time: ${hrs}:${formattedMins}:${formattedSecs}`;
+  }
+}

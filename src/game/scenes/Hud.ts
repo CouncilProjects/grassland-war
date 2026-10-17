@@ -62,6 +62,7 @@ export class HUD extends Scene {
     });
 
     this.scale.on(Scale.Events.RESIZE, () => {
+      //this.healthBarPlayer.setUp();
 
       this.healthBarBoss.setPosition(this.scale.width - this.scale.width / 5 - this.healthBarBoss.messageWidth - 5, 5);
     })

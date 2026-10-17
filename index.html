@@ -38,14 +38,62 @@
         <div id="game-container"></div>
 
       <div id="game-timer" class="game-timer hidden">Time: 0s</div>
+
         <div id="UIMainMenu" class="main-ui-menu">
           <h1>Grassland wars</h1>
           <label id="progressLabel" for="progressBar" hidden='true'>Asset load progress:</label>
           <progress hidden="true" id="progressBar" max="100" value="0"></progress>
           <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
-          <button hidden="true" id="startGameBtn" class="basic-btn" type="">Start game</button>
-          <button hidden="true" id="startTutBtn" class="basic-btn" type="">Start tutorial</button>
+          <button style="--bg-url:url('/gameBtn.webp');"  hidden="true" id="startGameBtn" class="basic-btn" type="">
+            Start game
+          </button>
+          <button style="--bg-url:url('/tutorialBtn.webp');" hidden="true" id="startTutBtn" class="basic-btn" type="">Start tutorial</button>
+        <button id="settingsBtn" class="basic-btn" type="">Settings</button>
         </div>
+
+      <div hidden="true" id="ui-settings-menu" class="settings-card">
+    <h2 class="settings-title">Game Settings</h2>
+    
+    <!-- Collapsible Audio Controls Section -->
+    <details class="settings-accordion">
+        <summary>Audio Controls</summary>
+        
+        <!-- Master Volume -->
+        <div class="settings-field">
+            <label for="master-vol">Master Volume</label>
+            <input type="range" id="master-vol" min="0" max="100" value="100">
+        </div>
+
+        <!-- Background Music Volume -->
+        <div class="settings-field">
+            <label for="bgm-vol">BG Music Volume</label>
+            <input type="range" id="bgm-vol" min="0" max="100" value="100">
+        </div>
+
+        <!-- Sound Effects Volume -->
+        <div class="settings-field">
+            <label for="sfx-vol">Sound Effects Volume</label>
+            <input type="range" id="sfx-vol" min="0" max="100" value="100">
+        </div>
+    </details>
+
+    <!-- Difficulty Picker -->
+    <div class="settings-field">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+        </select>
+    </div>
+
+    <!-- Save and Cancel Buttons -->
+    <div class="settings-actions">
+        <button type="button" class="settings-btn exit-btn">Exit</button>
+        <button hidden="true" type="button" class="settings-btn cancel-btn">Cancel</button>
+        <button hidden="true" type="button" class="settings-btn save-btn">Save</button>
+    </div>
+</div>
     </div>
     <script type="module" src="/src/UI-Controller.ts"></script>
     <script async type="module" src="/src/main.ts"></script>
