@@ -196,7 +196,7 @@ export class Game extends Scene {
 
 
 
-
+    const cam = this.cameras.main.worldView;
 
 
 
@@ -215,10 +215,10 @@ export class Game extends Scene {
           24,
           1,
           {
-            minx: 24,
-            miny: 24,
-            maxx: this.mapWidth - 24,
-            maxy: this.mapHeight - 24,
+            minx: cam.left,
+            miny: cam.top,
+            maxx: cam.right - 24,
+            maxy: cam.bottom - 24,
             always: true,
             strict: true
           }
@@ -478,6 +478,20 @@ export class Game extends Scene {
 
   handleGameOver(message?: string) {
     this.#isGameOver = true;
+
+    if (message != 'Game over') {
+      let time = this.#time.seconds;
+      let raw = localStorage.getItem("phaser-stats");
+      if (raw != null) {
+        let stored = JSON.parse(raw);
+        if (stored.bestTime > time) {
+          localStorage.setItem("phaser-stats", JSON.stringify({ bestTime: time }));
+          //TODO:put a high score menu
+        }
+      } else {
+        localStorage.setItem("phaser-stats", JSON.stringify({ bestTime: time }));
+      }
+    }
 
 
 
