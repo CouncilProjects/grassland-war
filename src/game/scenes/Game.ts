@@ -50,7 +50,7 @@ export class Game extends Scene {
 
 
 
-
+  #currentAttackId: number;
   #towers: Tower[] = [];
 
   makeNpc = (x: number, y: number) => {
@@ -93,6 +93,7 @@ export class Game extends Scene {
     this.bgMusic.play();
 
     this.#input = new InputManager(this, descktop);
+
 
 
     //INFO: Using tile map, src: https://youtu.be/lmJdFa3-BIo
@@ -227,6 +228,7 @@ export class Game extends Scene {
     });
 
     this.#playerAttackZone = this.physics.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET);
+    this.#currentAttackId = 0;
     this.#playerAttackZone.disableBody(true, true);
     this.#playerAttackZone.setDepth(CONFIG.DEPTH_ATTACK);
 
@@ -281,7 +283,10 @@ export class Game extends Scene {
 
     this.physics.add.overlap(this.#playerAttackZone, this.#towers, (obj1, obj2) => {
       let tower = obj2 as Tower;
-      tower.applyDamage(1);
+      if (tower.lastAttackID != this.#currentAttackId) {
+        tower.applyDamage(1);
+        tower.lastAttackID = this.#currentAttackId;
+      }
       if (tower.deathStatus == true) {
         let alive = this.#towers.filter((val) => !val.deathStatus).length;
         let index = this.#towers.indexOf(tower);
@@ -294,6 +299,7 @@ export class Game extends Scene {
           this.enterBossStage();
         }
       }
+
     })
 
     let objectives: Record<string, { x: number, y: number }> = {};
@@ -311,6 +317,7 @@ export class Game extends Scene {
 
 
     this.#player.events.on(PLAYER_EVENTS.ACTIVATE_DAMAGE, (args) => {
+      this.#currentAttackId = Date.now();
       this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
       this.#playerAttackZone.setFrame(FIRE_ORIENTED[args.ori].animation);
       this.#playerAttackZone.flipX = FIRE_ORIENTED[args.ori].flipX;
@@ -327,7 +334,7 @@ export class Game extends Scene {
     this.#isGameOver = false;
 
     //WARN: This works on the global scale manager, thus needs manual cleanup
-    this.scale.on(Scale.Events.RESIZE, this.resizeCamera, this);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeCamera, this);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       //NOTE: clean the boss registry so that boss bar does not appear upon reentry from menu
       this.registry.remove(REGISTRY_KEYS.BOSS_HP);
@@ -357,6 +364,7 @@ export class Game extends Scene {
       // update their positions here as well!
     });
   }
+
 
 
 
@@ -483,7 +491,10 @@ export class Game extends Scene {
 
     this.physics.add.overlap(this.#playerAttackZone, this.#boss, (obj1, obj2) => {
       let boss = obj2 as BossGate;
-      boss.applyDamage(1, () => { this.handleGameOver("You win") });
+      if (this.#boss.lastAttackID != this.#currentAttackId) {
+        boss.applyDamage(1, () => { this.handleGameOver("You win") });
+        boss.lastAttackID = this.#currentAttackId;
+      }
     })
   }
 

@@ -15,6 +15,8 @@ export class Tower extends Phaser.GameObjects.Container {
 
   #healthBar: EntityHealthBar;
 
+  lastAttackId: number;
+
 
 
   constructor(scene: Phaser.Scene, x: number, y: number, hp: number, spawnMinion: () => void) {
@@ -23,7 +25,8 @@ export class Tower extends Phaser.GameObjects.Container {
     this.#interval = 0;
     this.#health = hp;
     this.#isdead = false;
-    this.depth = CONFIG.DEPTH_TOWER
+    this.depth = CONFIG.DEPTH_TOWER;
+
 
 
 
@@ -43,6 +46,8 @@ export class Tower extends Phaser.GameObjects.Container {
     // INFO: this.bounds.x-this.body.x is the offset for x, same for y
     this.body.setOffset(12, -18);
 
+    this.lastAttackID = 0;
+
 
 
 
@@ -50,6 +55,14 @@ export class Tower extends Phaser.GameObjects.Container {
     this.once(Phaser.GameObjects.Events.DESTROY, () => {
       this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     });
+  }
+
+  get lastAttackID() {
+    return this.lastAttackId;
+  }
+
+  set lastAttackID(id: number) {
+    this.lastAttackId = id;
   }
 
 

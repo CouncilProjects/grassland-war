@@ -12,6 +12,7 @@ import { currentSettings } from "../../UI-Controller";
 export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
   public hitbox: Phaser.Geom.Rectangle;
   private health: number;
+  private lastAttackId: number;
 
   public events = new TypedEventEmitter<BOSS_PAYLOADS>();
 
@@ -21,6 +22,8 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
     super(scene, x, y, ASSET_KEYS.BOSS_SHEET);
 
     this.health = CONFIG.BOSS_HEALTH;
+
+    this.lastAttackId = 0;
 
 
 
@@ -33,6 +36,14 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
+  }
+
+  get lastAttackID() {
+    return this.lastAttackId;
+  }
+
+  set lastAttackID(id: number) {
+    this.lastAttackId = id;
   }
 
 
