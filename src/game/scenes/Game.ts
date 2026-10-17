@@ -335,11 +335,27 @@ export class Game extends Scene {
     })
   }
 
+  #resizeTimer?: Phaser.Time.TimerEvent;
 
-  resizeCamera(gameSize) {
-    const screenH = this.scale.height;
+  // Inside your create/init:
 
-    this.cameras.main.setSize(gameSize.width, gameSize.height);
+  // The updated resize method
+  resizeCamera(gameSize: Phaser.Structs.Size): void {
+    // Clear any existing timer so rapid changes don't stack up
+    if (this.#resizeTimer) {
+      this.#resizeTimer.remove();
+    }
+
+    // Delay the resize action by 100ms to let the mobile browser finish rotating
+    this.#resizeTimer = this.time.delayedCall(100, () => {
+      if (!this.cameras || !this.cameras.main) return;
+
+      // Use the latest gameSize provided by the event after the delay
+      this.cameras.main.setSize(gameSize.width, gameSize.height);
+
+      // If you have background images, UI elements, or virtual joysticks, 
+      // update their positions here as well!
+    });
   }
 
 
