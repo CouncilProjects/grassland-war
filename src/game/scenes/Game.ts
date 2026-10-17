@@ -37,6 +37,9 @@ export class Game extends Scene {
   #boss_npcSpwanTimer: Time.TimerEvent;
   #isGameOver: boolean;
 
+  #time: DOMTimerLabel;
+  secondPass: number;
+
   MODERN_HUD_TEXT_CONFIG;
 
   bgMusic;
@@ -73,6 +76,11 @@ export class Game extends Scene {
     let descktop = this.sys.game.device.os.desktop;
     this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
     console.log(descktop);
+
+    this.#time = new DOMTimerLabel("game-timer");
+    this.#time.reset();
+    this.#time.reveal();
+    this.secondPass = 0;
 
     this.sound.stopAll();
 
@@ -338,11 +346,11 @@ export class Game extends Scene {
   update(time: number, delta: number): void {
     if (this.#isGameOver) return;
 
-    const cam = this.cameras.main;
-    //this.tempMarker.update(cam.worldView.x, cam.worldView.y, cam.width, cam.height);
-
-
-
+    this.secondPass += delta;
+    if (this.secondPass >= 1000) {
+      this.secondPass = 0;
+      this.#time.increment();
+    }
 
     let input = this.#input.getInput();
     this.#player.performUpdate(delta, input.movement, input.attack);

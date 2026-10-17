@@ -61,3 +61,24 @@ progress::-moz-progress-bar {
   margin: 4px;
   padding: 20px;
 }
+.game-timer {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 8px 16px;
+  border-radius: 8px;
+  display: inline-block;
+  transition: opacity 0.3s ease;
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  transform: translateX(-50%);
+}
+
+/* Utility classes to control visibility */
+.game-timer.hidden {
+  display: none;
+  /* Alternatively, use opacity: 0; pointer-events: none; if you want smooth fades */
+}
