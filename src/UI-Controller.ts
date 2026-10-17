@@ -36,12 +36,13 @@ window.addEventListener('phaserLoadProgress', ((e: CustomEvent) => {
   progressBar.hidden = false;
   progressBar.value = Math.floor(e.detail.progress * 100);
   progressBar.textContent = `${Math.floor(e.detail.progress * 100)}%`
-  if (e.detail.progress == 1) {
-    loadComplete();
-  }
   //progressLabel.textContent = `Loading ${Math.floor(e.detail.progress) * 100}% complete`;
 }) as EventListener);
 
+window.addEventListener('phaserAssetsFullyLoaded', ((e: CustomEvent) => {
+  loadComplete();
+  //progressLabel.textContent = `Loading ${Math.floor(e.detail.progress) * 100}% complete`;
+}) as EventListener);
 function loadComplete() {
   startGameButton.hidden = false;
   startTutorialButton.hidden = false;

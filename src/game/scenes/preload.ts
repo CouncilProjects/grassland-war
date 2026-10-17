@@ -19,6 +19,12 @@ export class PreloadScene extends Scene {
       window.dispatchEvent(new CustomEvent("phaserLoadProgress", { detail: { progress: progress } }));
     })
 
+
+
+    this.load.on('complete', () => {
+      window.dispatchEvent(new CustomEvent("phaserAssetsFullyLoaded"));
+    });
+
     ASSETS.forEach((asset) => {
       this.load.image(asset.key, asset.path);
     });
@@ -44,6 +50,8 @@ export class PreloadScene extends Scene {
     AUDIO_ASSETS.forEach((audioAsset) => {
       this.load.audio(audioAsset.key, audioAsset.path);
     });
+
+
 
   }
 
