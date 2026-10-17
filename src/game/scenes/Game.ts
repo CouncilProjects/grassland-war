@@ -16,7 +16,7 @@ import { getRegistry, REGISTRY_KEYS, REGISTRY_PAYLOAD, setRegistry } from '../..
 import { Marker } from '../components/hud/Marker';
 import { CONFIG } from '../config';
 import { HUD } from './Hud';
-import { currentSettings, DOMTimerLabel } from '../../UI-Controller';
+import { currentSettings, DOMTimerLabel, highscoreScreen } from '../../UI-Controller';
 
 
 
@@ -479,31 +479,24 @@ export class Game extends Scene {
   handleGameOver(message?: string) {
     this.#isGameOver = true;
 
-    if (message != 'Game over') {
-      let time = this.#time.seconds;
-      let raw = localStorage.getItem("phaser-stats");
-      if (raw != null) {
-        let stored = JSON.parse(raw);
-        if (stored.bestTime > time) {
-          localStorage.setItem("phaser-stats", JSON.stringify({ bestTime: time }));
-          //TODO:put a high score menu
-        }
-      } else {
-        localStorage.setItem("phaser-stats", JSON.stringify({ bestTime: time }));
-      }
-    }
+    console.log("Game over");
 
+    let stored = JSON.parse(localStorage.getItem("phaser-stats") || '{"bestTime":-1}');
+    let time = this.#time.seconds;
 
 
     this.registry.remove(REGISTRY_KEYS.BOSS_HP);
+    this.scene.pause();
 
-    console.log("just removed it");
 
-    console.log(this.registry.get(REGISTRY_KEYS.BOSS_HP));
+    if (message != "Game over") {
+      if (stored.bestTime == -1 || stored.bestTime > time) {
+        localStorage.setItem("phaser-stats", JSON.stringify({ bestTime: time }));
+        highscoreScreen.show(stored.bestTime == -1 ? "none" : stored.bestTime, this.#time.seconds.toString(), currentSettings.difficulty);
+        return;
+      }
+    }
 
     (this.scene.get(SCENE_KEYS.HUD) as HUD).notifyEnd(message);
-
-
-    this.scene.pause();
   }
 }

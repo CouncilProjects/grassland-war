@@ -77,8 +77,7 @@
         </div>
     </details>
 
-    <!-- Difficulty Picker -->
-    <div class="settings-field">
+    <!-- Difficulty Picker     <div class="settings-field">
         <label for="difficulty">Difficulty</label>
         <select id="difficulty">
             <option value="easy">Easy</option>
@@ -86,6 +85,8 @@
             <option value="hard">Hard</option>
         </select>
     </div>
+-->
+
 
     <!-- Save and Cancel Buttons -->
     <div class="settings-actions">
@@ -94,7 +95,36 @@
         <button hidden="true" type="button" class="settings-btn save-btn">Save</button>
     </div>
 </div>
+
+      <div id="HighScore" class="HighScore hidden">
+    <h1>New best time!</h1>
+    
+    <p class="highscore-row highscore-prev">
+        <span>Previous best time:</span> 
+        <span id="prev-time-span">0:00:00</span>
+    </p>  
+    
+    <p class="highscore-row highscore-new">
+        <span>New best time:</span> 
+        <span id="new-time-span">0:00:00</span>
+    </p>
+
+        <!--
+    
+    <p class="highscore-row highscore-difficulty">
+        <span>For difficulty level:</span> 
+        <span id="difficulty-span">Normal</span>
+    </p>
+        -->
+    
+    <div class="settings-actions">
+        <button type="button" class="settings-btn cancel-btn" id="menu-btn">Menu</button>
+        <button type="button" class="settings-btn save-btn" id="restart-btn">Restart</button>
     </div>
+</div>
+
+
+          </div>
     <script type="module" src="/src/UI-Controller.ts"></script>
     <script async type="module" src="/src/main.ts"></script>
     

@@ -92,7 +92,7 @@ function loadComplete() {
 const masterVolInput = document.getElementById("master-vol") as HTMLInputElement;
 const bgmVolInput = document.getElementById("bgm-vol") as HTMLInputElement;
 const sfxVolInput = document.getElementById("sfx-vol") as HTMLInputElement;
-const difficultySelect = document.getElementById("difficulty") as HTMLSelectElement;
+//const difficultySelect = document.getElementById("difficulty") as HTMLSelectElement;
 
 const saveBtn = document.querySelector(".save-btn") as HTMLButtonElement;
 const cancelBtn = document.querySelector(".cancel-btn") as HTMLButtonElement;
@@ -134,7 +134,7 @@ function setInputs(currentSettings: GameSettings) {
   masterVolInput.value = (currentSettings.masterVolume * 100).toString();
   bgmVolInput.value = (currentSettings.bgmVolume * 100).toString();
   sfxVolInput.value = (currentSettings.sfxVolume * 100).toString();
-  difficultySelect.value = currentSettings.difficulty;
+  //difficultySelect.value = currentSettings.difficulty;
 }
 
 masterVolInput.addEventListener("input", (event: Event) => {
@@ -166,12 +166,14 @@ sfxVolInput.addEventListener("input", (event: Event) => {
   console.log("SFX Volume changed:", currentSettings.sfxVolume);
 });
 
+/*
 difficultySelect.addEventListener("change", (event: Event) => {
   const target = event.target as HTMLSelectElement;
   currentSettings.difficulty = target.value;
   check();
   console.log("Difficulty changed:", currentSettings.difficulty);
 });
+*/
 
 // 4. Hook up Save and Cancel buttons
 saveBtn.addEventListener("click", () => {
@@ -228,6 +230,10 @@ export class DOMTimerLabel {
 
   // Converts total seconds into H:MM:SS and updates the DOM text
   updateDisplay() {
+    this.timerElement.textContent = `Time: ${this.formatDisplay()}`;
+  }
+
+  formatDisplay(custom?: number) {
     const hrs = Math.floor(this.seconds / 3600);
     const mins = Math.floor((this.seconds % 3600) / 60);
     const secs = this.seconds % 60;
@@ -236,6 +242,79 @@ export class DOMTimerLabel {
     const formattedMins = String(mins).padStart(2, '0');
     const formattedSecs = String(secs).padStart(2, '0');
 
-    this.timerElement.textContent = `Time: ${hrs}:${formattedMins}:${formattedSecs}`;
+    return `${hrs}:${formattedMins}:${formattedSecs}`;
   }
 }
+
+export class HighScoreScreen {
+  private screen: HTMLElement;
+  private prevTimeSpan: HTMLElement;
+  private newTimeSpan: HTMLElement;
+  private difficultySpan: HTMLElement;
+  private menuBtn: HTMLButtonElement;
+  private restartBtn: HTMLButtonElement;
+
+  private onMenuClick: (() => void) | null = null;
+  private onRestartClick: (() => void) | null = null;
+
+  constructor() {
+    // Target elements with type assertions
+    this.screen = document.getElementById('HighScore') as HTMLElement;
+    this.prevTimeSpan = document.getElementById('prev-time-span') as HTMLElement;
+    this.newTimeSpan = document.getElementById('new-time-span') as HTMLElement;
+    this.difficultySpan = document.getElementById('difficulty-span') as HTMLElement;
+    this.menuBtn = document.getElementById('menu-btn') as HTMLButtonElement;
+    this.restartBtn = document.getElementById('restart-btn') as HTMLButtonElement;
+
+    this.initListeners();
+  }
+
+  // Reveal the screen and populate dynamic values
+  public show(prevTime: string, newTime: string, difficulty: string): void {
+    this.prevTimeSpan.textContent = prevTime;
+    this.newTimeSpan.textContent = newTime;
+    this.difficultySpan.textContent = difficulty;
+
+    this.screen.classList.remove('hidden');
+  }
+
+  // Hide the highscore screen
+  public hide(): void {
+    this.screen.classList.add('hidden');
+  }
+
+  // Hook up button click event listeners
+  private initListeners(): void {
+    this.menuBtn.addEventListener('click', () => {
+      if (this.onMenuClick) {
+        this.onMenuClick();
+      }
+    });
+
+    this.restartBtn.addEventListener('click', () => {
+      if (this.onRestartClick) {
+        this.onRestartClick();
+      }
+    });
+  }
+
+  // Assign action callbacks from your UI Controller / Game Scene
+  public setCallbacks(menuCallback: () => void, restartCallback: () => void): void {
+    this.onMenuClick = menuCallback;
+    this.onRestartClick = restartCallback;
+  }
+}
+
+export let highscoreScreen = new HighScoreScreen();
+highscoreScreen.hide();
+highscoreScreen.setCallbacks(() => {
+  highscoreScreen.hide();
+  game.scene.getScene(SCENE_KEYS.MAIN_SCENE).scene.stop();
+  game.scene.getScene(SCENE_KEYS.HUD).scene.stop();
+  showUImenu();
+},
+  () => {
+    highscoreScreen.hide();
+    game.scene.getScene(SCENE_KEYS.MAIN_SCENE).scene.restart();
+  }
+)
