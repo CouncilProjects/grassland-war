@@ -1,17 +1,48 @@
+html,
 body {
   margin: 0;
   padding: 0;
-  color: rgba(255, 255, 255, 0.87);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   background-color: #6daa2c;
 }
 
-#app {
-  width: 100%;
-  height: 100vh;
+#app,
+#game-container,
+canvas {
+  width: 100vw !important;
+  height: 100vh !important;
+  position: fixed !important;
+  top: 0;
+  left: 0;
   overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+}
+
+#app {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#game-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 progress {
@@ -19,7 +50,7 @@ progress {
   background-color: yellow;
   height: 22px;
   box-shadow: 1px 1px 4px rgba(34, 100, 23, 0.2);
-  -webkit-appearence: none;
+  -webkit-appearance: none;
 }
 
 progress::-webkit-progress-bar {
@@ -32,15 +63,12 @@ progress::-webkit-progress-value {
   box-shadow: 1px 1px 5px 3px rgba(255, 0, 0, 0.8);
 }
 
-/*//INFO: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::-moz-progress-bar*/
 progress::-moz-progress-bar {
-  /* style rules */
   background-color: blue;
   border-radius: 7px;
-
 }
 
-
+/* Centered Main Menu Overlay */
 .main-ui-menu {
   background-color: #070707;
   padding: 20px;
@@ -48,6 +76,10 @@ progress::-moz-progress-bar {
   display: flex;
   flex-direction: column;
   position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
 }
 
 .main-ui-menu>* {
@@ -57,12 +89,10 @@ progress::-moz-progress-bar {
 .basic-btn {
   background-color: #3ff06f;
   color: black;
-
   margin: 4px;
   padding: 20px;
+  cursor: pointer;
 }
-
-
 
 .basic-btn[style*="--bg-url"]:hover {
   background-image: var(--bg-url);
@@ -72,8 +102,12 @@ progress::-moz-progress-bar {
   background-position: center;
 }
 
+/* Centered Settings Card Overlay */
 .settings-card {
   position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   max-height: 70vh;
   background-color: #040409;
   border: 1px solid #ccc;
@@ -83,6 +117,7 @@ progress::-moz-progress-bar {
   width: 300px;
   font-family: sans-serif;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 20;
 }
 
 .settings-title {
@@ -151,11 +186,8 @@ progress::-moz-progress-bar {
 
 .exit-btn {
   background-color: #f39c12;
-  /* Warm orange/amber */
   color: #111111;
-  /* Dark text for great readability */
 }
-
 
 .cancel-btn:hover {
   background-color: #cccccc;
@@ -169,17 +201,14 @@ progress::-moz-progress-bar {
   overflow: hidden;
 }
 
-/* Style the clickable header button */
 .settings-accordion summary {
   padding: 10px 12px;
   font-size: 0.95rem;
   font-weight: bold;
   color: #5f5;
-  /* Matching green label color */
   cursor: pointer;
   user-select: none;
   list-style: none;
-  /* Removes default browser arrow on some browsers */
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -192,12 +221,10 @@ progress::-moz-progress-bar {
   transition: transform 0.2s ease;
 }
 
-/* Rotate arrow when open */
 .settings-accordion[open] summary::after {
   transform: rotate(180deg);
 }
 
-/* Remove WebKit default marker icon */
 .settings-accordion summary::-webkit-details-marker {
   display: none;
 }
@@ -216,12 +243,11 @@ progress::-moz-progress-bar {
   left: 50%;
   top: 2%;
   transform: translateX(-50%);
+  z-index: 5;
 }
 
-/* Utility classes to control visibility */
 .game-timer.hidden {
   display: none;
-  /* Alternatively, use opacity: 0; pointer-events: none; if you want smooth fades */
 }
 
 .HighScore {
@@ -232,20 +258,19 @@ progress::-moz-progress-bar {
   border-radius: 12px;
   text-align: center;
   max-width: 400px;
-  margin: auto;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
   transition: opacity 0.3s ease;
+  z-index: 25;
 }
 
 .HighScore.hidden {
   display: none;
 }
 
-/* Row styling for spacing and layout */
 .highscore-row {
   padding: 10px 14px;
   border-radius: 6px;
@@ -255,17 +280,14 @@ progress::-moz-progress-bar {
   align-items: center;
 }
 
-/* Previous high score: very transparent red background (~0.1) */
 .highscore-prev {
   background-color: rgba(255, 0, 0, 0.1);
 }
 
-/* New high score: green background with alpha ~0.2 */
 .highscore-new {
   background-color: rgba(0, 255, 0, 0.2);
 }
 
-/* Difficulty row style */
 .highscore-difficulty {
   background-color: rgba(255, 255, 255, 0.05);
 }

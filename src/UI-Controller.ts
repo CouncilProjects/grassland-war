@@ -24,6 +24,7 @@ progressBar.hidden = true;
 
 export function showUImenu() {
   settingsMenu.hidden = true;
+
   uiMenu.style.display = 'flex';
 
   if (game && game.sound && game.cache.audio.exists(ASSET_KEYS.MENU_MUSIC)) {
@@ -213,6 +214,7 @@ export class DOMTimerLabel {
 
   // Hide the timer element
   hide() {
+    console.log("hiding");
     this.timerElement.classList.add('hidden');
   }
 

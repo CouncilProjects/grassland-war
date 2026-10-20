@@ -334,11 +334,12 @@ export class Game extends Scene {
     this.#isGameOver = false;
 
     //WARN: This works on the global scale manager, thus needs manual cleanup
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeCamera, this);
+    //this.scale.on(Scale.Events.RESIZE, this.resizeCamera, this);
     this.events.once(Scenes.Events.SHUTDOWN, () => {
       //NOTE: clean the boss registry so that boss bar does not appear upon reentry from menu
       this.registry.remove(REGISTRY_KEYS.BOSS_HP);
       this.scale.off(Scale.Events.RESIZE, this.resizeCamera);
+      this.#time.hide();
     })
   }
 
@@ -356,6 +357,7 @@ export class Game extends Scene {
     // Delay the resize action by 100ms to let the mobile browser finish rotating
     this.#resizeTimer = this.time.delayedCall(100, () => {
       if (!this.cameras || !this.cameras.main) return;
+      console.log("GAME SIZE IT SAYS: ", gameSize.width, gameSize.height);
 
       // Use the latest gameSize provided by the event after the delay
       this.cameras.main.setSize(gameSize.width, gameSize.height);
@@ -514,6 +516,7 @@ export class Game extends Scene {
 
     this.registry.remove(REGISTRY_KEYS.BOSS_HP);
     this.scene.pause();
+    this.#time.hide();
 
 
     if (message != "Game over") {

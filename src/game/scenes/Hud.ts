@@ -86,6 +86,7 @@ export class HUD extends Scene {
     // Interactivity
     exitBg.on('pointerdown', (pointer, _x, _y, event) => {
       event.stopPropagation();
+
       this.input.stopPropagation();
       this.exitToMenu();
     });
