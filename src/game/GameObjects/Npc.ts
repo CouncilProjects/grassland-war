@@ -5,6 +5,7 @@ import { vecToOrientation } from "../utils/utils";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { CONFIG } from "../config";
+import { DirectionalMovement } from "../components/directional-animated-movement";
 
 
 
@@ -16,12 +17,12 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   private currentFrameSpeed: number;
 
   private health: number;
-  private oriantation: Orientation;
+
+  private directionalMoveComponent: DirectionalMovement;
 
   private attackCD: number;
   private damagePlayer: boolean;
 
-  private direction: Phaser.Math.Vector2;
 
   private init: boolean;
 
@@ -41,7 +42,6 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.speed = CONFIG.CHASER_NPC_SPEED;
     this.currentFrameSpeed = this.speed;
     this.health = CONFIG.CHASER_NPC_HEALTH;
-    this.oriantation = "BOTTOM";
 
     this.#npcSprite = scene.add.sprite(0, 0, texture);
     this.#explodingSprite = scene.add.sprite(0, 0, ASSET_KEYS.EXPLOSION);
@@ -49,11 +49,12 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.#explodingSprite.visible = false;
     this.#explodingSprite.scale = 1.5;
     this.#npcSprite.play(NPC_ORIENTED["BOTTOM"].walk);
-    this.direction = new Phaser.Math.Vector2(0, 0);
     this.depth = CONFIG.DEPTH_NPC;
     this.attackCD = 0;
     this.damagePlayer = false;
     this.init = false;
+
+    this.directionalMoveComponent = new DirectionalMovement(this.#npcSprite, NPC_ORIENTED);
 
 
 
@@ -145,9 +146,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   update(time: number, delta: number): void {
     if (!this.init) return;
     this.attackCD = Math.max(0, this.attackCD - delta);
-    this.findDirection();
-    this.setOriantation();
-    this.handleAnimation();
+
+    this.directionalMoveComponent.performUpdate(this.body.velocity);
 
     if (this.attackCD == 0 && Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
       this.scene.physics.moveToObject(this, this.#target, this.currentFrameSpeed);
@@ -161,34 +161,9 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
 
 
-  private handleAnimation() {
-    const set = NPC_ORIENTED[this.oriantation];
-
-    this.#npcSprite.play(set.walk, true);
-    this.#npcSprite.flipX = set.flipX;
-  }
-
-  private findDirection() {
-    let vel = this.body?.velocity;
-    let diffx = vel?.x ?? 0;
-    let diffy = vel?.y ?? 0;
 
 
-    //NOTE: this is to remove jitter in subpixel movements, also knows as 'deadzone'
-    if (Math.abs(diffx) < 0.9) {
-      diffx = 0;
-    }
 
-    if (Math.abs(diffy) < 0.9) {
-      diffy = 0;
-    }
-
-    this.direction.set(diffx > 0 ? 1 : diffx < 0 ? -1 : 0, diffy > 0 ? 1 : diffy < 0 ? -1 : 0).normalize();
-  }
-
-  private setOriantation() {
-    this.oriantation = vecToOrientation(this.direction, this.oriantation);
-  }
 
   applyDamage(damage: number, onDeath: () => void): void {
     this.health -= damage;
