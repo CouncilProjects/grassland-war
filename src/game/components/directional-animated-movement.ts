@@ -3,12 +3,20 @@ import { EntityOrientedActions, Orientation } from "../scenes/asset_mappings/ori
 import { vecToOrientation } from "../utils/utils";
 
 
+export enum EntityState {
+  IDLE,
+  ATTACK,
+  WALK
+}
+
+
 export class DirectionalMovement {
   #oriantation: Orientation;
   #controlledSprite: Phaser.GameObjects.Sprite;
   #animationMap: Record<Orientation, EntityOrientedActions>;
   #direction: Phaser.Math.Vector2;
   #parentVelocity: Phaser.Math.Vector2;
+  #state: EntityState;
 
   constructor(sprite: Phaser.GameObjects.Sprite, animap: Record<Orientation, EntityOrientedActions>) {
     this.#controlledSprite = sprite;
@@ -16,6 +24,7 @@ export class DirectionalMovement {
     this.#oriantation = "BOTTOM";
     this.#direction = new Phaser.Math.Vector2(0, 0);
     this.#parentVelocity = new Phaser.Math.Vector2(0, 0);
+    this.#state = EntityState.IDLE;
   }
 
 
@@ -23,8 +32,16 @@ export class DirectionalMovement {
 
   private handleAnimation() {
     const set = this.#animationMap[this.#oriantation];
+    if (this.#state == EntityState.WALK)
+      this.#controlledSprite.play(set.walk, true);
+    else if (this.#state == EntityState.IDLE)
+      this.#controlledSprite.play(set.idle, true);
+    else if (this.#state == EntityState.ATTACK) {
+      this.#controlledSprite.play(set.attack, true);
 
-    this.#controlledSprite.play(set.walk, true);
+    }
+
+
     this.#controlledSprite.flipX = set.flipX;
   }
 
@@ -45,8 +62,14 @@ export class DirectionalMovement {
     this.direction.set(diffx > 0 ? 1 : diffx < 0 ? -1 : 0, diffy > 0 ? 1 : diffy < 0 ? -1 : 0).normalize();
   }
 
-  public performUpdate(vel: Phaser.Math.Vector2) {
+  public performUpdate(vel: Phaser.Math.Vector2, parentState: EntityState, print?: boolean) {
     this.#parentVelocity = vel;
+    if (print) {
+      console.log(vel);
+      console.log(parentState);
+
+    }
+    this.#state = parentState;
     this.findDirection();
     this.setOriantation();
     this.handleAnimation();

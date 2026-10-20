@@ -7,28 +7,27 @@ import { Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantati
 import { EnviromentAffectable } from "../utils/Interfaces";
 import { orientationToVec, vecToOrientation } from "../utils/utils";
 import { CONFIG } from "../config";
+import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
 const startHp = 10;
 const startSpeed = 50;
 
-enum PlayerState {
-  IDLE,
-  ATTACK,
-  WALK
-}
+
 
 export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
   private health: number;
   private speed: number;
   private currentFrameSpeed: number;
-  private oriantation: Orientation;
 
   //NOTE: declare is needed to narrow the type of state;
-  declare state: PlayerState;
+  declare state: EntityState;
+
+  declare body: Phaser.Physics.Arcade.Body;
 
   private delta: number;
 
   public events = new TypedEventEmitter<PlayerEventPayloads>();
 
+  private directionalMovementComponent: DirectionalMovement;
 
 
 
@@ -37,13 +36,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.health = CONFIG.PLAYER_HEALTH;
     setRegistry(scene, REGISTRY_KEYS.PLAYER_HP, { hp: this.health, max: this.health });
     this.speed = CONFIG.PLAYER_SPEED;
-    this.oriantation = "BOTTOM";
-    this.state = PlayerState.IDLE;
-    this.play(PLAYER_ORIENTED[this.oriantation].walk);
+    this.state = EntityState.IDLE;
     this.depth = CONFIG.DEPTH_PLAYER;
 
+    this.directionalMovementComponent = new DirectionalMovement(this, PLAYER_ORIENTED);
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    this.setPushable(false);
 
     this.currentFrameSpeed = this.speed;
 
@@ -58,13 +57,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   performUpdate(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
 
-    if (this.state != PlayerState.ATTACK) {
-      this.oriantation = vecToOrientation(input, this.oriantation);
+    if (this.state != EntityState.ATTACK) {
 
       if (input.x == 0 && input.y == 0) {
-        this.state = PlayerState.IDLE;
+        this.state = EntityState.IDLE;
       } else {
-        this.state = PlayerState.WALK;
+        this.state = EntityState.WALK;
       }
 
 
@@ -88,6 +86,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
       });
     }
 
+    this.directionalMovementComponent.performUpdate(this.body.velocity, this.state);
     this.setAnimation();
   }
 
@@ -95,18 +94,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
 
 
-  private setAnimation() {
-    const set = PLAYER_ORIENTED[this.oriantation];
-    if (this.state == PlayerState.WALK)
-      this.play(set.walk, true);
-    else if (this.state == PlayerState.IDLE)
-      this.play(set.idle, true);
-    else if (this.state == PlayerState.ATTACK) {
-      this.play(set.attack, true);
 
-    }
-    this.flipX = set.flipX;
-  }
 
 
   attackAnimation = (anim: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {

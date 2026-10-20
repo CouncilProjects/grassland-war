@@ -5,7 +5,7 @@ import { vecToOrientation } from "../utils/utils";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { CONFIG } from "../config";
-import { DirectionalMovement } from "../components/directional-animated-movement";
+import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
 
 
 
@@ -147,7 +147,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     if (!this.init) return;
     this.attackCD = Math.max(0, this.attackCD - delta);
 
-    this.directionalMoveComponent.performUpdate(this.body.velocity);
+    this.directionalMoveComponent.performUpdate(this.body.velocity, EntityState.WALK);
 
     if (this.attackCD == 0 && Phaser.Math.Distance.BetweenPoints(this, this.#target) > 16) {
       this.scene.physics.moveToObject(this, this.#target, this.currentFrameSpeed);
@@ -168,8 +168,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   applyDamage(damage: number, onDeath: () => void): void {
     this.health -= damage;
     if (this.health <= 0) {
-      this.destroy();
       onDeath();
+      this.deactivate();
     }
   }
 
