@@ -3,11 +3,13 @@ import { GLOBAL_EVENTS, globalEvent } from "../../events/globalEvents";
 import { PLAYER_EVENTS, PlayerEventPayloads } from "../../events/playerEvents";
 import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
 import { TypedEventEmitter } from "../../events/typedEmmiter";
-import { Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
+import { FIRE_ORIENTED, Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
 import { EnviromentAffectable } from "../utils/Interfaces";
 import { orientationToVec, vecToOrientation } from "../utils/utils";
 import { CONFIG } from "../config";
 import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
+import { AttackManager } from "../components/attack-manager";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 const startHp = 10;
 const startSpeed = 50;
 
@@ -29,6 +31,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   private directionalMovementComponent: DirectionalMovement;
 
+  private attackManager: AttackManager;
+
+
 
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
@@ -40,6 +45,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.depth = CONFIG.DEPTH_PLAYER;
 
     this.directionalMovementComponent = new DirectionalMovement(this, PLAYER_ORIENTED);
+
+    this.attackManager = new AttackManager(scene, ASSET_KEYS.ATTACK_SHEET);
+
+
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setPushable(false);
@@ -53,6 +62,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     // using setOffset overrides it, so both x and y have to se set again.
     this.body?.setOffset(4, 8);
 
+  }
+
+  public get attackManage() {
+    return this.attackManager;
   }
 
   performUpdate(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
@@ -75,19 +88,24 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
       this.currentFrameSpeed = this.speed; // reset speed;
     }
 
-    if (this.state != PlayerState.ATTACK && attackCommand) {
+    if (this.state != EntityState.ATTACK && attackCommand) {
       this.body?.stop();
-      this.state = PlayerState.ATTACK;
+      this.state = EntityState.ATTACK;
+      this.attackManager.positionAttack(this.getBounds(), this.directionalMovementComponent.oriantation, { sourceW: this.width, sourceH: this.height });
       this.on('animationupdate', this.attackAnimation);
       this.once('animationcomplete', () => {
-        this.events.emit(PLAYER_EVENTS.DEACTIVATE_DAMAGE, null);
-        this.state = PlayerState.IDLE;
+        //this.events.emit(PLAYER_EVENTS.DEACTIVATE_DAMAGE, null);
+        this.attackManager.hideSprite();
+        this.attackManager.disableBody();
+        this.state = EntityState.IDLE;
         this.off('animationupdate', this.attackAnimation);
       });
     }
 
     this.directionalMovementComponent.performUpdate(this.body.velocity, this.state);
-    this.setAnimation();
+    if (this.attackManager.attackArea.enable) {
+      this.attackManager.disableBody();
+    }
   }
 
 
@@ -99,19 +117,25 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   attackAnimation = (anim: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
     if (frame.index == 4) {
+      console.log("calling attack");
       this.applyAttack();
     }
   }
 
   private applyAttack() {
-    const deathZone = Phaser.Geom.Rectangle.Clone(this.getBounds());
 
-    let inp = orientationToVec(this.oriantation);
-    deathZone.x += (inp.x * this.width);
-    deathZone.y += (inp.y * this.height);
 
-    this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.oriantation });
+    //this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.directionalMovementComponent.oriantation });
+    //
 
+    this.attackManager.showSprite();
+    this.attackManager.stopAtFrame(FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation);
+    this.attackManager.attackSprite.flipX = FIRE_ORIENTED[this.directionalMovementComponent.oriantation].flipX;
+    this.attackManager.enableBody();
+  }
+
+  getDamageValue() {
+    return 1.0;
   }
 
 
