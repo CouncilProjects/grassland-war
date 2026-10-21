@@ -138,7 +138,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     //this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.directionalMovementComponent.oriantation });
     //
 
-    this.attackManager.showSprite();
+    console.log(FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation);
     this.attackManager.stopAtFrame(FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation);
     this.attackManager.attackSprite.flipX = FIRE_ORIENTED[this.directionalMovementComponent.oriantation].flipX;
     this.attackManager.enableBody();
