@@ -10,13 +10,13 @@ import { CONFIG } from "../config";
 import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
 import { AttackManager } from "../components/attack-manager";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
 const startHp = 10;
 const startSpeed = 50;
 
 
 
 export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
-  private health: number;
   private speed: number;
   private currentFrameSpeed: number;
 
@@ -33,13 +33,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   private attackManager: AttackManager;
 
+  private onDeathCallback: () => void;
+
+  private healthComponent: EntityHealth;
+
 
 
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
-    this.health = CONFIG.PLAYER_HEALTH;
-    setRegistry(scene, REGISTRY_KEYS.PLAYER_HP, { hp: this.health, max: this.health });
     this.speed = CONFIG.PLAYER_SPEED;
     this.state = EntityState.IDLE;
     this.depth = CONFIG.DEPTH_PLAYER;
@@ -47,6 +49,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.directionalMovementComponent = new DirectionalMovement(this, PLAYER_ORIENTED);
 
     this.attackManager = new AttackManager(scene, ASSET_KEYS.ATTACK_SHEET);
+    this.healthComponent = new EntityHealth(scene, 0, 0, { registryUpdateFor: REGISTRY_KEYS.PLAYER_HP, max: CONFIG.PLAYER_HEALTH });
+
+    this.healthComponent.on(HealthEventKeys.DEATH, () => {
+      if (this.onDeathCallback) {
+        this.onDeathCallback();
+      }
+      globalEvent.emit(GLOBAL_EVENTS.PLAYER_DEATH, null);
+    })
 
 
     scene.add.existing(this);
@@ -145,13 +155,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
   }
 
   getHp() {
-    return this.health;
+    return this.healthComponent.current;
   }
 
-  applyDamage(damage: number, onDeath: () => void): void {
-    this.affectHealth(damage);
-    if (this.health <= 0) {
-      onDeath();
+  applyDamage(damage: number, onDeath?: () => void): void {
+    this.healthComponent.current -= damage;
+    if (onDeath) {
+      this.onDeathCallback = onDeath;
     }
   }
 
@@ -168,17 +178,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   affectHealth(healthDelta: number, specialApplication?: (health: number) => number): void {
     if (specialApplication) {
-      this.health = specialApplication(this.health);
+      this.healthComponent.current = specialApplication(this.healthComponent.current);
     } else {
-      this.health += healthDelta;
+      this.healthComponent.current += healthDelta;
     }
-    setRegistry(this.scene, REGISTRY_KEYS.PLAYER_HP, { hp: this.health, max: CONFIG.PLAYER_HEALTH });
-
-    if (this.health <= 0) {
-      globalEvent.emit(GLOBAL_EVENTS.PLAYER_DEATH, null);
-
-    }
-
   }
 
 
