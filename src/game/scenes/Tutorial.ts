@@ -7,7 +7,7 @@ import { InputManager } from "../components/InputManager";
 import { makeGravel, makeLava, MapElement } from "../GameObjects/MapElement";
 import { Npc } from "../GameObjects/Npc";
 import { makeFreezeBuff, makeHealBuff, makeSpeedBuff } from "../GameObjects/MapBuff";
-import { showUImenu } from "../../UI-Controller";
+import { showUImenu, UINav } from "../../ui_html/UI-Controller";
 import { Tower } from "../GameObjects/Tower";
 import { BossGate } from "../GameObjects/BossGate";
 import { REGISTRY_KEYS } from "../../events/registry";
@@ -58,7 +58,7 @@ export class TutorialScene extends Scene {
 
     // Stage Management
     this.currentStage = 1;
-    this.maxStages = 6;
+    this.maxStages = 7;
 
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
@@ -129,8 +129,8 @@ export class TutorialScene extends Scene {
     // Interactivity
     exitBg.on('pointerdown', () => {
       // Handle your exit logic here, e.g., this.scene.start('MainMenu');
-      this.scene.start(SCENE_KEYS.PRELOAD);
-      showUImenu();
+      this.scene.stop();
+      UINav.goToMainMenu();
     });
     exitBg.on('pointerover', () => exitBg.setFillStyle(0x475569));
     exitBg.on('pointerout', () => exitBg.setFillStyle(0x334155));
@@ -190,7 +190,7 @@ export class TutorialScene extends Scene {
 
       case 3:
         // Stage 3: Enemy behavior (moving back and forth, attack/cooldown)
-        const text3 = "Enemies move slower than you, but release fire when close.\nLocked in place for 2 seconds after igniting!";
+        const text3 = "Enemies move slower than you, but release fire when close.\nLocked in place for 2 seconds after igniting!\n In medium difficulty they get speed boost from lava\n In hard mode spcial units that are tougher and faster might spawn";
         this.tutorialText?.setText(text3);
 
         // Assuming Enemy constructor takes (scene, x, y, texture)
@@ -223,12 +223,16 @@ export class TutorialScene extends Scene {
         this.stageObjectsGroup.addMultiple([tower]);
         break;
       case 6:
-        const text6 = "This is the boss, it cant move but will shout right before it uses a move";
+        const text6 = "This is the boss, it cant move but will shout right before it uses a move, higher difficulties give it more HP";
         this.tutorialText?.setText(text6);
 
         let boss = new BossGate(this, width / 2, height / 2);
         this.registry.remove(REGISTRY_KEYS.BOSS_HP);
         this.stageObjectsGroup.addMultiple([boss]);
+        break;
+      case 7:
+        const text7 = "Beware the reaper, its attacks are heavy and it always gets quicker, it will also retreat to the nearest lava to heal when its in danger.";
+        this.tutorialText?.setText(text7);
 
     }
   }
