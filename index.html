@@ -7,18 +7,7 @@
     <link rel="stylesheet" href="/style.css">
     <title>Grassland - War</title>
 
-    <style>
-      
-      /* Allow canvas to fill container cleanly */
-      canvas {
-        display: block;
-        touch-action: none;
-        -webkit-touch-callout: none;
-        -webkit-user-select: none;
-        user-select: none;
-      }
-    </style>
-</head>
+    </head>
 
 <body>
     <div id="app" style="position:relative">
@@ -30,12 +19,17 @@
           <h1>Grassland wars</h1>
           <label id="progressLabel" for="progressBar" hidden='true'>Asset load progress:</label>
           <progress hidden="true" id="progressBar" max="100" value="0"></progress>
-          <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
-          <button style="--bg-url:url('/gameBtn.webp');"  hidden="true" id="startGameBtn" class="basic-btn" type="">
+         <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
+
+          <div class="grid-2col-small">
+                     <button style="--bg-url:url('/gameBtn.webp');" id="startGameBtn" class="basic-btn" type="">
             Start game
           </button>
-          <button style="--bg-url:url('/tutorialBtn.webp');" hidden="true" id="startTutBtn" class="basic-btn" type="">Start tutorial</button>
+          <button style="--bg-url:url('/tutorialBtn.webp');" id="startTutBtn" class="basic-btn" type="">Start tutorial</button>
         <button id="settingsBtn" class="basic-btn" type="">Settings</button>
+        <button id="achiveBtn" class="basic-btn" type="">Achivements</button>
+          </div>
+          
         </div>
 
       <div hidden="true" id="ui-settings-menu" class="settings-card">
@@ -64,7 +58,7 @@
         </div>
     </details>
 
-    <!-- Difficulty Picker     <div class="settings-field">
+    Difficulty Picker     <div class="settings-field">
         <label for="difficulty">Difficulty</label>
         <select id="difficulty">
             <option value="easy">Easy</option>
@@ -72,7 +66,6 @@
             <option value="hard">Hard</option>
         </select>
     </div>
--->
 
 
     <!-- Save and Cancel Buttons -->
@@ -86,23 +79,20 @@
       <div id="HighScore" class="HighScore hidden">
     <h1>New best time!</h1>
     
-    <p class="highscore-row highscore-prev">
+    <p class="highscore-row red-bg">
         <span>Previous best time:</span> 
         <span id="prev-time-span">0:00:00</span>
     </p>  
     
-    <p class="highscore-row highscore-new">
+    <p class="highscore-row green-bg">
         <span>New best time:</span> 
         <span id="new-time-span">0:00:00</span>
     </p>
-
-        <!--
     
     <p class="highscore-row highscore-difficulty">
         <span>For difficulty level:</span> 
         <span id="difficulty-span">Normal</span>
     </p>
-        -->
     
     <div class="settings-actions">
         <button type="button" class="settings-btn cancel-btn" id="menu-btn">Menu</button>
@@ -110,9 +100,21 @@
     </div>
 </div>
 
+      <div id="AchivementMenu" class="main-ui-menu">
+  <h4>Achievements</h4>
+  <div class="grid-2col-small">
+    <p id="ach-easy">Win in easy</p>
+    <p id="ach-medium">Win in medium</p>
+    <p id="ach-hard">Win in hard</p>
+    <p id="ach-reaper">Kill the reaper</p>
+  </div>
+        <button id="achiveBackBtn" type="button" class="settings-btn exit-btn">Exit</button>
+
+</div>
+
 
           </div>
-    <script type="module" src="/src/UI-Controller.ts"></script>
+    <script type="module" src="/src/ui_html/UI-Controller.ts"></script>
     <script async type="module" src="/src/main.ts"></script>
     
 </body>
