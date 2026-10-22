@@ -5,7 +5,8 @@ import { getRegistry, REGISTRY_KEYS } from "../../events/registry";
 import { Marker } from "../components/hud/Marker";
 import { getTextConf } from "../utils/utils";
 import { setTheme } from "@tauri-apps/api/app";
-import { showUImenu } from "../../UI-Controller";
+import { UINav } from "../../ui_html/UI-Controller";
+import { ASSET_KEYS } from "./asset_mappings/asset_maps";
 
 
 
@@ -24,7 +25,6 @@ export class HUD extends Scene {
 
 
   create() {
-    console.log("calling hud");
     this.healthBarPlayer = new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
     let text = new GameObjects.Text(this, 0, 0, "Boss", getTextConf(this)).width;
     console.log(getRegistry(this, REGISTRY_KEYS.BOSS_HP));
@@ -94,6 +94,25 @@ export class HUD extends Scene {
     exitBg.on('pointerout', () => exitBg.setFillStyle(0x334155));
   }
 
+
+  public notifyReaperArrival() {
+    // Use this.scale to get the exact center of the game canvas screen
+    const screenCenterX = this.scale.width / 2;
+    const screenCenterY = this.scale.height / 2;
+
+    let tex = this.add.bitmapText(screenCenterX, screenCenterY, ASSET_KEYS.BITMAPFONT, "The reaper is after you", 16)
+      .setOrigin(0.5)
+      .setDepth(10)
+      .setScrollFactor(0); // Crucial for UI: prevents the text from scrolling away with the world
+
+    this.time.delayedCall(3000, () => {
+      tex.destroy();
+    });
+  }
+
+
+
+
   notifyEnd(message?: string) {
 
     let desk = this.sys.game.device.os.desktop;
@@ -126,7 +145,7 @@ export class HUD extends Scene {
     this.scene.stop(SCENE_KEYS.MAIN_SCENE);
     //this.scene.start(SCENE_KEYS.PRELOAD);
     this.scene.stop();
-    showUImenu();
+    UINav.goToMainMenu();
   }
 
   update(time: number, delta: number): void {
