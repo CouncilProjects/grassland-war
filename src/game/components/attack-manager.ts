@@ -251,7 +251,10 @@ export class AttackManager {
   public cancelAttack(placeCD?: number): this {
     this.clearTelegraph();
     this.hideSprite();
-    this.#timeArc.visible = false;
+    if (this.#timeArc) {
+      this.#timeArc.visible = false;
+
+    }
     this.disableBody(placeCD);
     return this;
   }
