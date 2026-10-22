@@ -2,6 +2,7 @@ import { Input, Loader, Scene } from "phaser";
 import { SCENE_KEYS } from "../../Scene_Keys";
 import { ASSET_KEYS, ASSETS, AUDIO_ASSETS, SPRITESHEETS, TILEMAP_ASSET_KEYS, TILEMAP_ASSETS } from "./asset_mappings/asset_maps";
 import { ANIMATION_ASSETS } from "./asset_mappings/animation_map";
+import { highscoreScreen } from "../../ui_html/UI-Controller";
 
 
 
@@ -32,6 +33,8 @@ export class PreloadScene extends Scene {
     // INFO: source https://youtu.be/lmJdFa3-BIo
     this.load.image(TILEMAP_ASSET_KEYS.TILESET, TILEMAP_ASSETS[TILEMAP_ASSET_KEYS.TILESET]);
     this.load.tilemapTiledJSON(TILEMAP_ASSET_KEYS.TILEMAP, TILEMAP_ASSETS[TILEMAP_ASSET_KEYS.TILEMAP]);
+
+    this.load.bitmapFont(ASSET_KEYS.BITMAPFONT, '/assets/fonts/poke.png', '/assets/fonts/poke.fnt');
 
     SPRITESHEETS.forEach((spritesheet) => {
       this.load.spritesheet({
