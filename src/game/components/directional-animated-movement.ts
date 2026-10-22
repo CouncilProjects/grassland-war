@@ -62,7 +62,8 @@ export class DirectionalMovement {
     this.direction.set(diffx > 0 ? 1 : diffx < 0 ? -1 : 0, diffy > 0 ? 1 : diffy < 0 ? -1 : 0).normalize();
   }
 
-  public performUpdate(vel: Phaser.Math.Vector2, parentState: EntityState, print?: boolean) {
+  public performUpdate(vel: Phaser.Math.Vector2, parentState: EntityState, lock?: boolean, print?: boolean) {
+    if (lock) return;
     this.#parentVelocity = vel;
     if (print) {
       console.log(vel);
