@@ -13,7 +13,7 @@ type attackParams = {
   offsetY?: number,
   attackW?: number,
   attackH?: number,
-  telegraph?: { color: number, timer?: number, timerColor?: number },
+  telegraph?: { color: number, timer?: { delay?: number, timercolor: number } },
   autoApplyAfter?: { delay: number, animation: string, enabeCollisionAtFrame?: number }
 }
 
@@ -135,9 +135,19 @@ export class AttackManager {
 
     // Handle telegraphing
     if (params.telegraph) {
+      console.log(params);
       this.telegraphAttack(params.telegraph.color || 0x000000);
       if (params.telegraph.timer) {
-        this.placeTimer(Math.min(params.autoApplyAfter?.delay, params.telegraph.timer), params.telegraph.timerColor);
+        const autoDelay = params.autoApplyAfter?.delay;
+        const teleDelay = params.telegraph?.timer?.delay;
+
+        // 1. If both exist, take the min. Otherwise, fallback to whichever one exists (or undefined if both are missing).
+        const effectiveDelay =
+          (autoDelay !== undefined && teleDelay !== undefined)
+            ? Math.min(autoDelay, teleDelay)
+            : (autoDelay ?? teleDelay);
+
+        this.placeTimer(effectiveDelay, params.telegraph.timer.timercolor);
       }
     }
 
@@ -206,7 +216,6 @@ export class AttackManager {
 
   /** Stops the current animation at a specific frame index. */
   public stopAtFrame(frame: number): this {
-    console.log("setting frame :", frame);
 
     // 1. Stop active animations so they don't override your frame selection
     if (this.#attackSprite.anims.isPlaying) {
@@ -240,7 +249,9 @@ export class AttackManager {
 
   /** Fully cancels an active or telegraphing attack (ideal for stuns/deaths). */
   public cancelAttack(placeCD?: number): this {
+    this.clearTelegraph();
     this.hideSprite();
+    this.#timeArc.visible = false;
     this.disableBody(placeCD);
     return this;
   }
