@@ -127,7 +127,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   attackAnimation = (anim: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
     if (frame.index == 4) {
-      console.log("calling attack");
       this.applyAttack();
     }
   }
@@ -136,9 +135,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
 
     //this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.directionalMovementComponent.oriantation });
-    //
+    this.scene.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
 
-    console.log(FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation);
     this.attackManager.stopAtFrame(FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation);
     this.attackManager.attackSprite.flipX = FIRE_ORIENTED[this.directionalMovementComponent.oriantation].flipX;
     this.attackManager.enableBody();
@@ -160,6 +158,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   applyDamage(damage: number, onDeath?: () => void): void {
     this.healthComponent.current -= damage;
+    this.scene.sound.play(ASSET_KEYS.PLAYER_HURT_SOUND);
     if (onDeath) {
       this.onDeathCallback = onDeath;
     }

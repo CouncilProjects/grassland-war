@@ -6,7 +6,8 @@ import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { Hittable } from "../utils/Interfaces";
 import { CONFIG } from "../config";
-import { currentSettings } from "../../UI-Controller";
+import { UINav } from "../../ui_html/UI-Controller";
+import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
 
 
 export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
@@ -14,7 +15,11 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
   private health: number;
   private lastAttackId: number;
 
+  private healthComponent: EntityHealth;
+
   public events = new TypedEventEmitter<BOSS_PAYLOADS>();
+
+  private onDeath: () => void;
 
 
 
@@ -25,12 +30,70 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     this.lastAttackId = 0;
 
+    this.healthComponent = new EntityHealth(scene, 0, 0, {
+      max: CONFIG.BOSS_HEALTH +
+        (UINav.settingsMenu.currentSettings.difficulty == "hard" ?
+          CONFIG.BOSS_HEALTH_ADDITION_HARD :
+          UINav.settingsMenu.currentSettings.difficulty == "medium" ?
+            CONFIG.BOSS_HEALTH_ADDITION_MEDIUM :
+            0), registryUpdateFor: REGISTRY_KEYS.BOSS_HP
+    });
+
+    this.healthComponent.on(HealthEventKeys.DEATH, () => {
+      if (this.onDeath) {
+        this.onDeath();
+      }
+    });
+
+    this.healthComponent.addCallback(0.98, true, () => {
+      this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
+      this.once('animationcomplete', () => {
+        this.setFrame(0);
+        this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 5 + Phaser.Math.Between(-1, 3) });
+      })
+    });
+
+    this.healthComponent.addCallback(0.75, true, () => {
+      this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
+      this.once('animationcomplete', () => {
+        this.setFrame(0);
+        this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 5 + Phaser.Math.Between(-1, 3) });
+      })
+    });
+
+    this.healthComponent.addCallback(0.50, true, () => {
+      this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
+      this.once('animationcomplete', () => {
+        this.setFrame(0);
+        this.events.emit(BOSS_EVENTS.SUMMON_FROM_LOCATION, null);
+        this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
+      })
+    });
+
+    this.healthComponent.addCallback(0.25, true, () => {
+      this.play(ANIMATION_KEYS.BOSS);
+      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
+      this.once('animationcomplete', () => {
+        this.setFrame(0);
+        this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
+        this.scene.time.delayedCall(1000, () => {
+
+          this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 10 + Phaser.Math.Between(0, 4) });
+        });
+      })
+    });
+
+
+
 
 
 
 
     this.hitbox = this.getBounds();
-    setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: this.health });
+
 
     this.setDepth(CONFIG.DEPTH_BOSS);
 
@@ -47,52 +110,11 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
   }
 
 
-  applyDamage(damage: number, onDeath: () => void): void {
-    this.health -= damage;
+  applyDamage(damage: number, onDeath?: () => void): void {
+    this.healthComponent.current -= damage;
 
-    setRegistry(this.scene, REGISTRY_KEYS.BOSS_HP, { hp: this.health, max: CONFIG.BOSS_HEALTH });
-
-
-    if (this.health == 15 || this.health == 19) {
-      this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
-      this.once('animationcomplete', () => {
-        this.setFrame(0);
-        this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 5 + Phaser.Math.Between(-1, 3) });
-      })
-    } else if (this.health == 10) {
-      this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
-
-      this.once('animationcomplete', () => {
-        this.setFrame(0);
-        this.events.emit(BOSS_EVENTS.SUMMON_FROM_LOCATION, null);
-        this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
-      })
-    } else if (this.health == 5) {
-      this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
-
-      this.once('animationcomplete', () => {
-        this.setFrame(0);
-        this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
-        this.scene.time.delayedCall(1000, () => {
-
-          this.events.emit(BOSS_EVENTS.SUMMON_MINNION, { ammount: 10 + Phaser.Math.Between(0, 4) });
-        });
-
-      })
-    }
-
-
-
-
-
-
-
-
-    if (this.health <= 0) {
-      onDeath();
+    if (onDeath) {
+      this.onDeath = onDeath;
     }
   }
 }

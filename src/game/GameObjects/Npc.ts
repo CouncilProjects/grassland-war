@@ -6,6 +6,8 @@ import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { CONFIG } from "../config";
 import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
+import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
+import { UINav } from "../../ui_html/UI-Controller";
 
 
 
@@ -16,7 +18,7 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   private speed: number;
   private currentFrameSpeed: number;
 
-  private health: number;
+  private healthComponent: EntityHealth;
 
   private directionalMoveComponent: DirectionalMovement;
 
@@ -25,6 +27,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
 
   private init: boolean;
+
+  private onDeath: () => void;
 
 
   #target: Phaser.Types.Math.Vector2Like;
@@ -41,7 +45,17 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     super(scene, x, y);
     this.speed = CONFIG.CHASER_NPC_SPEED;
     this.currentFrameSpeed = this.speed;
-    this.health = CONFIG.CHASER_NPC_HEALTH;
+    this.healthComponent = new EntityHealth(scene, -12, -12, {
+      max: CONFIG.CHASER_NPC_HEALTH, width: 24, color: 0x8f2390
+    });
+
+    this.healthComponent.on(HealthEventKeys.DEATH, () => {
+      if (this.onDeath) {
+        this.onDeath();
+      }
+
+      this.deactivate();
+    });
 
     this.#npcSprite = scene.add.sprite(0, 0, texture);
     this.#explodingSprite = scene.add.sprite(0, 0, ASSET_KEYS.EXPLOSION);
@@ -64,6 +78,9 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     scene.physics.add.existing(this);
 
     this.add([this.#npcSprite, this.#explodingSprite]);
+    if (this.healthComponent.max > 1) {
+      this.add(this.healthComponent.bar);
+    }
     this.body?.setSize(16, 16);
 
     //NOTE: the sprite, starts of 0,0 of the container, same for the physics body.
@@ -80,6 +97,22 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   }
 
   public activate(x: number, y: number, target: Phaser.Types.Math.Vector2Like) {
+
+
+    let chance = Phaser.Math.Between(0, 100);
+    this.healthComponent.max = CONFIG.CHASER_NPC_HEALTH;
+    this.speed = CONFIG.CHASER_NPC_SPEED;
+
+
+    if (chance > 89 && UINav.settingsMenu.currentSettings.difficulty == "hard") {
+      this.healthComponent.max += CONFIG.CHASER_NPC_HEALTH_ADDITION_HARD;
+      this.speed += CONFIG.CHASER_NPC_ADDITION_SPEED_HARD;
+    }
+
+    this.healthComponent.current = this.healthComponent.max;
+
+
+
     this.x = x;
     this.y = y;
     this.body.reset(x, y);
@@ -87,9 +120,15 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.visible = true;
     this.body.enable = true;
     this.#target = target;
-    this.health = 1;
     this.attackCD = 0;
-    this.affectBaseSpeed(0, 3000, (og) => 40);
+
+    if (this.healthComponent.max > 1) {
+      this.add(this.healthComponent.bar);
+    }
+
+    if (UINav.settingsMenu.currentSettings.difficulty == "medium" || UINav.settingsMenu.currentSettings.difficulty == "hard") {
+      this.affectBaseSpeed(0, 3000, (og) => og + 10);
+    }
     this.init = true;
   }
 
@@ -98,6 +137,10 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
     this.visible = false;
     this.active = false;
     this.init = false;
+    if (this.exists(this.healthComponent.bar)) {
+      this.remove(this.healthComponent.bar);
+    }
+
   }
 
   destroy(fromScene?: boolean): void {
@@ -165,11 +208,11 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
 
 
-  applyDamage(damage: number, onDeath: () => void): void {
-    this.health -= damage;
-    if (this.health <= 0) {
-      onDeath();
-      this.deactivate();
+  applyDamage(damage: number, onDeath?: () => void): void {
+
+    this.healthComponent.current -= damage;
+    if (onDeath) {
+      this.onDeath = onDeath;
     }
   }
 
