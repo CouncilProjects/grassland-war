@@ -1,3 +1,4 @@
+import { MapElement } from "../GameObjects/MapElement";
 import { Orientation } from "../scenes/asset_mappings/oriantation_ani_map";
 
 
@@ -17,4 +18,19 @@ export interface EnviromentAffectable {
   affectBaseSpeed(speedDelta: number, time: number, specialApplication: (originalSpeed: number) => number): void,
 
   teleport(x: number, y: number): void
+}
+
+
+export interface HasLava {
+  getLavaPoints(): MapElement[],
+  removeLava(lava: MapElement): void
+}
+
+export function hasLava(object: any): object is HasLava {
+  return (
+    object !== null &&
+    typeof object === 'object' &&
+    typeof object.getLavaPoints === 'function' &&
+    typeof object.removeLava === 'function'
+  );
 }

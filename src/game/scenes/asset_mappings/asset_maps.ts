@@ -23,11 +23,17 @@ export const ASSET_KEYS = Object.freeze({
   PLAYER_HURT_SOUND: 'playerhurtsound',
   PLAYER_ATTACK_SOUND: 'playerattacksound',
   NPC_ATTACK_SOUND: 'npcattacksound',
-
+  REAPER_DEATH_SOUND: 'reperdeath',
   BOSS_HURT_SOUND: 'boss_hurt_sound',
   BG_MUSIC: 'backgroundmusic',
   BG_BOSS_MUSIC: 'bgbossmusic',
-  MENU_MUSIC: 'menumisic'
+  MENU_MUSIC: 'menumisic',
+
+  REAPER_MOVE_SHEET: 'reaper-move',
+  REAPER_ATTACK: 'reaper-attack',
+  REAPER_REGEN: 'reaper-regen',
+
+  BITMAPFONT: 'bitmap-font',
 
 });
 
@@ -54,7 +60,7 @@ export const AUDIO_ASSETS: asset[] = [
   },
   {
     key: ASSET_KEYS.PLAYER_HURT_SOUND,
-    path: 'assets/audio/hurt.webm'
+    path: 'assets/audio/playerPain.webm'
   },
   {
     key: ASSET_KEYS.NPC_ATTACK_SOUND,
@@ -79,11 +85,18 @@ export const AUDIO_ASSETS: asset[] = [
   {
     key: ASSET_KEYS.MENU_MUSIC,
     path: 'assets/audio/menuMusic.webm'
+  },
+  {
+    key: ASSET_KEYS.REAPER_DEATH_SOUND,
+    path: 'assets/audio/reaperDeath.webm'
   }
 
-
-
 ]
+
+
+
+
+
 
 export const TILEMAP_ASSETS = {
   [TILEMAP_ASSET_KEYS.TILESET]: "assets/tilemap/basictiles.png",
@@ -179,6 +192,30 @@ export const SPRITESHEETS: spriteSheetAsset[] = [
   {
     key: ASSET_KEYS.EXPLOSION,
     path: 'assets/sprites/explosion.png',
+    fh: 24,
+    fw: 24,
+    margin: 4,
+    spacing: 4
+  },
+  {
+    key: ASSET_KEYS.REAPER_MOVE_SHEET,
+    path: 'assets/sprites/reaper.png',
+    fh: 24,
+    fw: 24,
+    margin: 4,
+    spacing: 4
+  },
+  {
+    key: ASSET_KEYS.REAPER_ATTACK,
+    path: 'assets/sprites/reaperAttack1.png',
+    fh: 36,
+    fw: 36,
+    margin: 4,
+    spacing: 4
+  },
+  {
+    key: ASSET_KEYS.REAPER_REGEN,
+    path: 'assets/sprites/reaperRegen.png',
     fh: 24,
     fw: 24,
     margin: 4,

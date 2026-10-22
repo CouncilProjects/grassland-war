@@ -1,28 +1,29 @@
-import { Geom, Scene, Time, GameObjects, Scale, Scenes } from 'phaser';
+import { GameObjects, Geom, Math, Scale, Scene, Scenes, Time } from 'phaser';
+import { BOSS_EVENTS } from '../../events/bossEvents';
+import { getRegistry, REGISTRY_KEYS, setRegistry } from '../../events/registry';
 import { SCENE_KEYS } from '../../Scene_Keys';
+import { DOMTimerLabel } from '../../ui_html/DOMTimerLabel';
+import { AchivementKey, getChance, UINav } from '../../ui_html/UI-Controller';
+import { Marker } from '../components/hud/Marker';
+import { InputManager } from '../components/InputManager';
+import { CONFIG } from '../config';
+import { BossGate } from '../GameObjects/BossGate';
 import { MapBuff, randomBuff } from '../GameObjects/MapBuff';
 import { makeGravel, makeLava, MapElement } from '../GameObjects/MapElement';
 import { Npc } from '../GameObjects/Npc';
 import { Player } from '../GameObjects/Player';
-import { getTextConf, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
-import { ASSET_KEYS, AUDIO_ASSETS, TILEMAP_ASSET_KEYS } from './asset_mappings/asset_maps';
-import { PLAYER_EVENTS } from '../../events/playerEvents';
-import { FIRE_ORIENTED } from './asset_mappings/oriantation_ani_map';
-import { InputManager } from '../components/InputManager';
-import { BossGate } from '../GameObjects/BossGate';
-import { BOSS_EVENTS } from '../../events/bossEvents';
+import { Reaper } from '../GameObjects/Reaper';
 import { Tower } from '../GameObjects/Tower';
-import { getRegistry, REGISTRY_KEYS, REGISTRY_PAYLOAD, setRegistry } from '../../events/registry';
-import { Marker } from '../components/hud/Marker';
-import { CONFIG } from '../config';
+import { HasLava } from '../utils/Interfaces';
+import { getTextConf, hasNewHighscore, markAchivment, removeFast, spawnWithoutOverlap, spawnWithParticle } from '../utils/utils';
+import { ASSET_KEYS, TILEMAP_ASSET_KEYS } from './asset_mappings/asset_maps';
 import { HUD } from './Hud';
-import { currentSettings, DOMTimerLabel, highscoreScreen } from '../../UI-Controller';
 
 
 
 
 
-export class Game extends Scene {
+export class Game extends Scene implements HasLava {
 
   #enviroment: { lava: MapElement[], gravel: MapElement[] } = { lava: [], gravel: [] };
 
@@ -32,13 +33,12 @@ export class Game extends Scene {
   #buffs: MapBuff[] = [];
   #buffSpawnTimer: Time.TimerEvent;
   #player: Player;
-  #playerAttackZone: Phaser.Physics.Arcade.Image;
+  //#playerAttackZone: Phaser.Physics.Arcade.Image;
   #input: InputManager;
   #boss: BossGate;
   #boss_npcSpwanTimer: Time.TimerEvent;
   #isGameOver: boolean;
 
-  #time: DOMTimerLabel;
   secondPass: number;
 
   MODERN_HUD_TEXT_CONFIG;
@@ -58,11 +58,13 @@ export class Game extends Scene {
     npc.activate(x, y, this.#player);
   }
 
-
+  #time: DOMTimerLabel;
   mapWidth: number;
   mapHeight: number;
 
   hud;
+
+  reaper: Reaper;
 
 
 
@@ -78,7 +80,7 @@ export class Game extends Scene {
     this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
     console.log(descktop);
 
-    this.#time = new DOMTimerLabel("game-timer");
+    this.#time = UINav.timerLabel;
     this.#time.reset();
     this.#time.reveal();
     this.secondPass = 0;
@@ -86,9 +88,9 @@ export class Game extends Scene {
     this.sound.stopAll();
 
 
-    this.bgMusic = this.sound.add(ASSET_KEYS.BG_MUSIC, { loop: true, volume: currentSettings.masterVolume * currentSettings.bgmVolume });
+    this.bgMusic = this.sound.add(ASSET_KEYS.BG_MUSIC, { loop: true, volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.bgmVolume });
 
-    this.bossBgMusic = this.sound.add(ASSET_KEYS.BG_BOSS_MUSIC, { loop: true, volume: currentSettings.bgmVolume * currentSettings.masterVolume });
+    this.bossBgMusic = this.sound.add(ASSET_KEYS.BG_BOSS_MUSIC, { loop: true, volume: UINav.settingsMenu.currentSettings.bgmVolume * UINav.settingsMenu.currentSettings.masterVolume });
 
     this.bgMusic.play();
 
@@ -153,7 +155,7 @@ export class Game extends Scene {
         ...this.#towers.map((tower) => tower.getBounds()),
         bossArea
       ]
-      , 100, CONFIG.LAVA_COUNT, { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100, strict: true }
+      , 100, CONFIG.LAVA_COUNT + Math.Between(0, CONFIG.RANDOM_LAVA_LIMIT), { miny: 100, minx: 100, maxx: this.mapWidth - 100, maxy: this.mapHeight - 100, strict: true }
     );
 
     spawnWithoutOverlap(
@@ -189,6 +191,49 @@ export class Game extends Scene {
         strict: true
       }
     );
+
+    let reaperSpawn = getChance();
+
+    if (reaperSpawn) {
+
+      spawnWithoutOverlap(
+        (x, y) => {
+          this.reaper = new Reaper(this, x, y);
+          this.reaper.target = this.#player;
+        },
+        [
+          ...this.#enviroment.lava.map((lav) => lav.getBounds()),
+          ...this.#enviroment.gravel.map((gra) => gra.getBounds()),
+          bossArea
+        ],
+        24,
+        1,
+        {
+          minx: 24,
+          miny: 24,
+          maxx: this.mapWidth - 24,
+          maxy: this.mapHeight - 24,
+          always: true,
+          strict: true
+        }
+      );
+
+
+      this.physics.add.collider(this.reaper, this.#player, (ob1, ob2) => {
+        (ob1 as Reaper).collidedWithPlayer();
+      })
+
+      this.physics.add.overlap(this.reaper.attackManager.attackArea, this.#player, (ob1, ob2) => {
+        this.#player.applyDamage(3, () => { this.handleGameOver() });
+      })
+
+      this.physics.add.overlap(this.#player.attackManage.attackArea, this.reaper, (ob1, ob2) => {
+        (ob2 as Reaper).applyDamage(this.#player.getDamageValue(), () => { this.reaper.destroy(); markAchivment("killedReaper") });
+      })
+    }
+
+
+
 
     this.physics.world.setBounds(16, 16, this.mapWidth - 32, this.mapHeight - 32);
     this.cameras.main.setBounds(0, 0, this.mapWidth, this.mapHeight);
@@ -227,10 +272,10 @@ export class Game extends Scene {
       }
     });
 
-    this.#playerAttackZone = this.physics.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET);
-    this.#currentAttackId = 0;
-    this.#playerAttackZone.disableBody(true, true);
-    this.#playerAttackZone.setDepth(CONFIG.DEPTH_ATTACK);
+    //this.#playerAttackZone = this.physics.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET);
+    //this.#currentAttackId = 0;
+    //this.#playerAttackZone.disableBody(true, true);
+    //this.#playerAttackZone.setDepth(CONFIG.DEPTH_ATTACK);
 
     // NOTE: setting up collitions and interactions. 
 
@@ -238,17 +283,21 @@ export class Game extends Scene {
 
     this.physics.add.collider(this.#towers, this.#player);
 
-    this.physics.add.overlap(this.#enviroment.lava, this.#npcGroup, (obj1, obj2) => {
-      let npc = obj2 as Npc;
-      npc.affectSpeed(CONFIG.CHASER_NPC_LAVA_SPEED_BOOST);
-    })
+    if (UINav.settingsMenu.currentSettings.difficulty == "hard") {
+      this.physics.add.overlap(this.#enviroment.lava, this.#npcGroup, (obj1, obj2) => {
+        let npc = obj2 as Npc;
+        npc.affectSpeed(CONFIG.CHASER_NPC_LAVA_SPEED_BOOST);
+      })
+    }
+
+
 
     this.physics.add.overlap(this.#enviroment.gravel, this.#player, (gravel, player) => {
       (gravel as MapElement).applyEffect(this.#player);
     })
 
     this.physics.add.collider(this.#buffs, this.#player, (buff, player) => {
-      this.sound.play(ASSET_KEYS.PICKUP_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
+      this.sound.play(ASSET_KEYS.PICKUP_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
 
       (buff as MapBuff).applyEffect(
         (buff as MapBuff).buffType == "FREEZE"
@@ -260,15 +309,19 @@ export class Game extends Scene {
 
 
 
+
+
+
+
     this.physics.add.overlap(this.#npcGroup, this.#player, (obj1, obj2) => {
       let npc = obj1 as Npc;
       if (npc.canAttack()) {
 
         npc.didAttack();
-        this.sound.play(ASSET_KEYS.NPC_ATTACK_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
+        this.sound.play(ASSET_KEYS.NPC_ATTACK_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
       }
       if (npc.canDamage()) {
-        this.#player.applyDamage(-1, () => { this.handleGameOver() });
+        this.#player.applyDamage(1, () => { this.handleGameOver() });
         npc.didDamage();
       }
     });
@@ -276,16 +329,16 @@ export class Game extends Scene {
 
 
 
-    this.physics.add.overlap(this.#playerAttackZone, this.#npcGroup, (obj1, obj2) => {
+    this.physics.add.overlap(this.#player.attackManage.attackArea, this.#npcGroup, (obj1, obj2) => {
       let npc = obj2 as Npc;
-      npc.deactivate();
+      npc.applyDamage(this.#player.getDamageValue());
     })
 
-    this.physics.add.overlap(this.#playerAttackZone, this.#towers, (obj1, obj2) => {
+    this.physics.add.overlap(this.#player.attackManage.attackArea, this.#towers, (obj1, obj2) => {
       let tower = obj2 as Tower;
-      if (tower.lastAttackID != this.#currentAttackId) {
-        tower.applyDamage(1);
-        tower.lastAttackID = this.#currentAttackId;
+      if (tower.lastAttackID != this.#player.attackManage.damageInstance) {
+        tower.applyDamage(this.#player.getDamageValue());
+        tower.lastAttackID = this.#player.attackManage.damageInstance;
       }
       if (tower.deathStatus == true) {
         let alive = this.#towers.filter((val) => !val.deathStatus).length;
@@ -315,21 +368,26 @@ export class Game extends Scene {
 
     // NOTE: getting events. 
 
-
+    /*
     this.#player.events.on(PLAYER_EVENTS.ACTIVATE_DAMAGE, (args) => {
       this.#currentAttackId = Date.now();
-      this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND, { volume: currentSettings.masterVolume * currentSettings.sfxVolume });
+      this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
       this.#playerAttackZone.setFrame(FIRE_ORIENTED[args.ori].animation);
       this.#playerAttackZone.flipX = FIRE_ORIENTED[args.ori].flipX;
       this.#playerAttackZone.enableBody(true, args.coords.centerX, args.coords.centerY, true, true);
     });
-
+    
     this.#player.events.on(PLAYER_EVENTS.DEACTIVATE_DAMAGE, () => {
       this.#playerAttackZone.disableBody(true, true);
     });
+    */
 
 
     this.scene.launch(SCENE_KEYS.HUD);
+    if (this.reaper) {
+      //@ts-ignore
+      this.scene.get(SCENE_KEYS.HUD).notifyReaperArrival();
+    }
     this.scene.bringToTop(SCENE_KEYS.HUD);
     this.#isGameOver = false;
 
@@ -381,10 +439,6 @@ export class Game extends Scene {
 
     let input = this.#input.getInput();
     this.#player.performUpdate(delta, input.movement, input.attack);
-
-    if (this.#playerAttackZone.body?.enable) {
-      this.#playerAttackZone.body.enable = false;
-    }
   }
 
   enterBossStage() {
@@ -491,17 +545,23 @@ export class Game extends Scene {
 
     this.physics.add.collider(this.#player, this.#boss);
 
-    this.physics.add.overlap(this.#playerAttackZone, this.#boss, (obj1, obj2) => {
+    this.physics.add.overlap(this.#player.attackManage.attackArea, this.#boss, (obj1, obj2) => {
       let boss = obj2 as BossGate;
-      if (this.#boss.lastAttackID != this.#currentAttackId) {
-        boss.applyDamage(1, () => { this.handleGameOver("You win") });
-        boss.lastAttackID = this.#currentAttackId;
+      if (this.#boss.lastAttackID != this.#player.attackManage.damageInstance) {
+        boss.applyDamage(this.#player.getDamageValue(), () => { this.handleGameOver("You win") });
+        boss.lastAttackID = this.#player.attackManage.damageInstance;
       }
     })
   }
 
 
+  getLavaPoints() {
+    return this.#enviroment.lava;
+  }
 
+  removeLava(lava: MapElement) {
+    removeFast(lava, this.#enviroment.lava);
+  }
 
 
 
@@ -510,8 +570,6 @@ export class Game extends Scene {
 
     console.log("Game over");
 
-    let stored = JSON.parse(localStorage.getItem("phaser-stats") || '{"bestTime":-1}');
-    let time = this.#time.seconds;
 
 
     this.registry.remove(REGISTRY_KEYS.BOSS_HP);
@@ -519,10 +577,12 @@ export class Game extends Scene {
     this.#time.hide();
 
 
-    if (message != "Game over") {
-      if (stored.bestTime == -1 || stored.bestTime > time) {
-        localStorage.setItem("phaser-stats", JSON.stringify({ bestTime: time }));
-        highscoreScreen.show(stored.bestTime == -1 ? "none" : stored.bestTime, this.#time.seconds.toString(), currentSettings.difficulty);
+    if (message?.includes("You win")) {
+      markAchivment(UINav.settingsMenu.currentSettings.difficulty as AchivementKey);
+      let prev = hasNewHighscore(this.#time.seconds);
+
+      if (prev != null) {
+        UINav.highscoreScreen.show(prev == -1 ? "none" : prev, UINav.timerLabel.formatDisplay(this.#time.seconds), UINav.settingsMenu.currentSettings.difficulty);
         return;
       }
     }

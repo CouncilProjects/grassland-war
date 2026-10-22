@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { type Orientation } from "../scenes/asset_mappings/oriantation_ani_map.ts";
 import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps.ts';
+import { AchivementKey, ACHIVMENTS_KEY, UINav } from '../../ui_html/UI-Controller.ts';
 
 
 export function getTextConf(scene: Phaser.Scene) {
@@ -152,4 +153,60 @@ export function removeFast<T>(item: T, array: T[]) {
   }
 
   array.pop();
+}
+export function hasNewHighscore(time: number) {
+  let difficulty = UINav.settingsMenu.currentSettings.difficulty;
+  let stored = JSON.parse(localStorage.getItem("phaser-stats") || '{"bestTime": {"easy": -1, "medium": -1, "hard": -1}}');
+
+  // Fallback in case old data structure exists
+  if (typeof stored.bestTime !== "object" || stored.bestTime === null) {
+    stored.bestTime = { easy: -1, medium: -1, hard: -1 };
+  }
+
+  let currentBest = stored.bestTime[difficulty] ?? -1;
+
+  if (currentBest == -1 || currentBest > time) {
+    stored.bestTime[difficulty] = time;
+    localStorage.setItem("phaser-stats", JSON.stringify(stored));
+    return currentBest;
+  }
+
+  return null;
+} export type Achivements = {
+  beatEasy: boolean;
+  beatMedium: boolean;
+  beatHard: boolean;
+  killedReaper: boolean;
+};
+function makeAchivements(): Achivements {
+  return {
+    beatEasy: false,
+    beatMedium: false,
+    beatHard: false,
+    killedReaper: false,
+  };
+}
+
+export function getAchivents(): Achivements {
+  const stored = localStorage.getItem(ACHIVMENTS_KEY);
+  if (stored == null) {
+    const achivments = makeAchivements();
+    localStorage.setItem(ACHIVMENTS_KEY, JSON.stringify(achivments));
+    return achivments;
+  }
+
+  try {
+    const parsed = JSON.parse(stored);
+    return { ...makeAchivements(), ...parsed };
+  } catch {
+    const achivments = makeAchivements();
+    localStorage.setItem(ACHIVMENTS_KEY, JSON.stringify(achivments));
+    return achivments;
+  }
+}
+
+export function markAchivment(achivement: AchivementKey): void {
+  const achivments = getAchivents();
+  achivments[achivement] = true;
+  localStorage.setItem(ACHIVMENTS_KEY, JSON.stringify(achivments));
 }

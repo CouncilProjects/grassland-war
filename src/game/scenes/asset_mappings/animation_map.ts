@@ -40,6 +40,11 @@ export const ANIMATION_KEYS = Object.freeze({
     IDLE: createDirectionalKeys('PLAYER_IDLE'),
     ATTACK: createDirectionalKeys('PLAYER_ATTACK'),
   },
+  REAPER: {
+    WALK: createDirectionalKeys("REAPER_WALK"),
+    ATTACK: 'reaperAttack',
+    REGEN: 'reaperRegen'
+  },
   NPC: {
     WALK: createDirectionalKeys('NPC_WALK'),
     ATTACK: 'npc_attack'
@@ -103,7 +108,7 @@ function createAnimationFromRows(
 export const ANIMATION_ASSETS: AnimationAsset[] = [
   ...createAnimationFromRows(
     5, 4,
-    8,
+    4,
     -1,
     ASSET_KEYS.PLAYER_WALK_ANI_SHEET,
     Object.values(ANIMATION_KEYS.PLAYER.WALK),
@@ -159,5 +164,22 @@ export const ANIMATION_ASSETS: AnimationAsset[] = [
     source: ASSET_KEYS.EXPLOSION,
     start: 0,
     end: 4
-  }
+  },
+  ...createAnimationFromRows(5, 4, 8, -1, ASSET_KEYS.REAPER_MOVE_SHEET, Object.values(ANIMATION_KEYS.REAPER.WALK)),
+  {
+    key: ANIMATION_KEYS.REAPER.ATTACK,
+    frameRate: 8,
+    repeat: 0,
+    source: ASSET_KEYS.REAPER_ATTACK,
+    start: 0,
+    end: 7
+  },
+  {
+    key: ANIMATION_KEYS.REAPER.REGEN,
+    frameRate: 4,
+    repeat: -1,
+    source: ASSET_KEYS.REAPER_REGEN,
+    start: 0,
+    end: 7
+  },
 ];

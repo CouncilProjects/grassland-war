@@ -124,6 +124,58 @@ export const NPC_ORIENTED: Record<Orientation, EntityOrientedActions> = {
   },
 };
 
+export const REAPER_ORIENTED: Record<Orientation, EntityOrientedActions> = {
+  TOP: {
+    walk: ANIMATION_KEYS.REAPER.WALK.TOP,
+    idle: '',
+    attack: '',
+    flipX: false,
+  },
+  BOTTOM: {
+    walk: ANIMATION_KEYS.REAPER.WALK.BOTTOM,
+    idle: '',
+    attack: '',
+    flipX: false,
+  },
+  RIGHT: {
+    walk: ANIMATION_KEYS.REAPER.WALK.RIGHT,
+    idle: '',
+    attack: '',
+    flipX: false,
+  },
+  TOP_RIGHT: {
+    walk: ANIMATION_KEYS.REAPER.WALK.TOP_RIGHT,
+    idle: '',
+    attack: '',
+    flipX: false,
+  },
+  BOTTOM_RIGHT: {
+    walk: ANIMATION_KEYS.REAPER.WALK.BOTTOM_RIGHT,
+    idle: '',
+    attack: '',
+    flipX: false,
+  },
+  // Flipped Left variants reuse Right animation keys
+  LEFT: {
+    walk: ANIMATION_KEYS.REAPER.WALK.RIGHT,
+    idle: '',
+    attack: '',
+    flipX: true,
+  },
+  TOP_LEFT: {
+    walk: ANIMATION_KEYS.REAPER.WALK.TOP_RIGHT,
+    idle: '',
+    attack: '',
+    flipX: true,
+  },
+  BOTTOM_LEFT: {
+    walk: ANIMATION_KEYS.REAPER.WALK.BOTTOM_RIGHT,
+    idle: '',
+    attack: '',
+    flipX: true,
+  },
+};
+
 export const FIRE_ORIENTED: Record<Orientation, { animation: number; flipX: boolean }> = {
   TOP: {
     animation: 4,
