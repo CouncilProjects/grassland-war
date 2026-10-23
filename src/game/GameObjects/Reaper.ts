@@ -57,6 +57,7 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
 
     this.#healthBar.addCallback(0.5, true, () => {
       this.#attackManager.cancelAttack();
+      this.state = EntityState.WALK;
       this.enterRegeneration();
       this.#rage -= 1;
       this.#healthBar.setBarColor(0xff0000);
@@ -149,7 +150,7 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
 
     if (this.#attackManager.attackArea.enable) {
       //this.#attackManager.hideSprite();
-      console.log("body was enabled");
+      this.scene.sound.play(ASSET_KEYS.REAPER_ATTACK_SOUND);
       this.#attackManager.disableBody(3000);
       this.#rage++;
       console.log(this.#attackManager.attackSprite.anims.isPlaying);
@@ -176,6 +177,7 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
       if (this.#regenarating == false) {
         this.#regenSprite.stop();
         this.#regenSprite.visible = false;
+        this.state = EntityState.WALK;
       }
       return;
     }

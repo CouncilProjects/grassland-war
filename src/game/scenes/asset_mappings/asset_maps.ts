@@ -28,6 +28,7 @@ export const ASSET_KEYS = Object.freeze({
   BG_MUSIC: 'backgroundmusic',
   BG_BOSS_MUSIC: 'bgbossmusic',
   MENU_MUSIC: 'menumisic',
+  REAPER_ATTACK_SOUND: 'reapersoundattack',
 
   REAPER_MOVE_SHEET: 'reaper-move',
   REAPER_ATTACK: 'reaper-attack',
@@ -89,6 +90,10 @@ export const AUDIO_ASSETS: asset[] = [
   {
     key: ASSET_KEYS.REAPER_DEATH_SOUND,
     path: 'assets/audio/reaperDeath.webm'
+  },
+  {
+    key: ASSET_KEYS.REAPER_ATTACK_SOUND,
+    path: 'assets/audio/attackReaperSound.webm'
   }
 
 ]
