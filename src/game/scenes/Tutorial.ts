@@ -231,7 +231,7 @@ export class TutorialScene extends Scene {
         this.stageObjectsGroup.addMultiple([boss]);
         break;
       case 7:
-        const text7 = "Beware the reaper, its attacks are heavy and it always gets quicker, it will also retreat to the nearest lava to heal when its in danger.";
+        const text7 = "The Reaper has a 10% spawn chance.\nDefeat it quickly as its attacks get faster every time it launches an attack.\nAt low HP, it teleports to the nearest lava, destroying it and starting its regeneration.\nGet close to stop its regeneration.";
         this.tutorialText?.setText(text7);
 
     }
