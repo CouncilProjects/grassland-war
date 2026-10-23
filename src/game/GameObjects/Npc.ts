@@ -1,13 +1,12 @@
 import * as Phaser from "phaser";
-import { NPC_ORIENTED, Orientation } from "../scenes/asset_mappings/oriantation_ani_map";
-import { EnviromentAffectable } from "../utils/Interfaces";
-import { vecToOrientation } from "../utils/utils";
-import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
-import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
-import { CONFIG } from "../config";
+import { UINav } from "../../ui_html/UI-Controller";
 import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
 import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
-import { UINav } from "../../ui_html/UI-Controller";
+import { CONFIG } from "../config";
+import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import { NPC_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
+import { EnviromentAffectable } from "../utils/Interfaces";
 
 
 
@@ -133,6 +132,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   }
 
   public deactivate() {
+    this.baseSpeedAffliction?.remove(false);
+    this.baseSpeedAffliction = undefined;
     this.body.enable = false;
     this.visible = false;
     this.active = false;
@@ -217,7 +218,8 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
   }
 
 
-  baseSpeedAffliction: Phaser.Time.TimerEvent;
+  baseSpeedAffliction: Phaser.Time.TimerEvent | undefined;
+  private speedBeforeAffliction?: number;
 
   affectHealth(healthDelta: number, specialApplication?: (health: number) => number): void {
 
@@ -235,19 +237,31 @@ export class Npc extends Phaser.GameObjects.Container implements EnviromentAffec
 
   }
 
-  affectBaseSpeed(speedDelta: number, time: number, specialApplication: (originalSpeed: number) => number): void {
-    let original = this.speed;
-    let difference = 0;
-    if (specialApplication) {
-      difference = specialApplication(this.speed) - original;
-      this.speed += difference;
-    } else {
-      this.speed += speedDelta;
-    }
+  affectBaseSpeed(
+    speedDelta: number,
+    time: number,
+    specialApplication: (originalSpeed: number) => number
+  ): void {
+    // Preserve the original speed across consecutive effects.
+    const originalSpeed =
+      this.speedBeforeAffliction ?? this.speed;
 
+    // Cancel the previous timer.
+    this.baseSpeedAffliction?.remove(false);
 
+    this.speedBeforeAffliction = originalSpeed;
 
-    this.scene.time.delayedCall(
-      time, () => { this.speed -= difference });
+    this.speed = specialApplication
+      ? specialApplication(originalSpeed)
+      : originalSpeed + speedDelta;
+
+    this.baseSpeedAffliction = this.scene.time.delayedCall(
+      time,
+      () => {
+        this.speed = originalSpeed;
+        this.speedBeforeAffliction = undefined;
+        this.baseSpeedAffliction = undefined;
+      }
+    );
   }
 }

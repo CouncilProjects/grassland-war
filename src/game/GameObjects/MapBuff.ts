@@ -28,7 +28,6 @@ export class MapBuff extends Phaser.Physics.Arcade.Sprite {
 
   applyEffect(a: EnviromentAffectable[]) {
     if (this.uses > 0) {
-      console.log("applying " + this.uses);
 
       for (let entity of a) {
         this.effect(entity);
@@ -55,7 +54,6 @@ export function makeHealBuff(scene: Phaser.Scene, x: number, y: number) {
 export function makeSpeedBuff(scene: Phaser.Scene, x: number, y: number) {
   return new MapBuff(scene, x, y, 1, "SPEED",
     (a) => {
-      console.log("affected player");
       a.affectBaseSpeed(0, 5000, (og) => og * 2)
     },
     ANIMATION_KEYS.BUFF.SPEEDUP
