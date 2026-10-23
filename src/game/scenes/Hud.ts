@@ -27,8 +27,11 @@ export class HUD extends Scene {
   create() {
     this.healthBarPlayer = new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
     let text = new GameObjects.Text(this, 0, 0, "Boss", getTextConf(this)).width;
-    console.log(getRegistry(this, REGISTRY_KEYS.BOSS_HP));
     this.healthBarBoss = new HealthBar(this, this.scale.width - (this.scale.width / 5) - text - 5, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233, "Boss");
+
+    if (getRegistry(this, REGISTRY_KEYS.SPAWN_REAPER) == true) {
+      this.notifyReaperArrival();
+    }
 
     let objectives = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
     this.markers = [];
@@ -67,7 +70,7 @@ export class HUD extends Scene {
       this.healthBarBoss.setPosition(this.scale.width - this.scale.width / 5 - this.healthBarBoss.messageWidth - 5, 5);
     })
 
-    this.exitButton = this.add.container(20, this.cameras.main.height - 20).setDepth(100);
+    this.exitButton = this.add.container(this.cameras.main.width - 20, this.cameras.main.height / 2).setDepth(100);
 
     let exitBg = this.add.circle(0, 0, 15, 0x334155).setInteractive({ useHandCursor: true });
 

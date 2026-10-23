@@ -78,12 +78,13 @@ export class Game extends Scene implements HasLava {
   create() {
     let descktop = this.sys.game.device.os.desktop;
     this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
-    console.log(descktop);
 
     this.#time = UINav.timerLabel;
     this.#time.reset();
     this.#time.reveal();
     this.secondPass = 0;
+    this.reaper = undefined;
+    setRegistry(this, REGISTRY_KEYS.SPAWN_REAPER, false);
 
     this.sound.stopAll();
 
@@ -218,6 +219,9 @@ export class Game extends Scene implements HasLava {
         }
       );
 
+      if (this.reaper == undefined) return;
+      setRegistry(this, REGISTRY_KEYS.SPAWN_REAPER, true);
+
 
       this.physics.add.collider(this.reaper, this.#player, (ob1, ob2) => {
         (ob1 as Reaper).collidedWithPlayer();
@@ -272,11 +276,6 @@ export class Game extends Scene implements HasLava {
       }
     });
 
-    //this.#playerAttackZone = this.physics.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET);
-    //this.#currentAttackId = 0;
-    //this.#playerAttackZone.disableBody(true, true);
-    //this.#playerAttackZone.setDepth(CONFIG.DEPTH_ATTACK);
-
     // NOTE: setting up collitions and interactions. 
 
     this.physics.add.collider(this.#enviroment.lava, this.#player);
@@ -301,7 +300,7 @@ export class Game extends Scene implements HasLava {
 
       (buff as MapBuff).applyEffect(
         (buff as MapBuff).buffType == "FREEZE"
-          ? this.#npcGroup.getChildren() as Npc[]
+          ? (this.#npcGroup.getChildren() as Npc[]).filter((npc) => npc.active)
           : [this.#player]
       )
     });
@@ -366,28 +365,8 @@ export class Game extends Scene implements HasLava {
 
 
 
-    // NOTE: getting events. 
-
-    /*
-    this.#player.events.on(PLAYER_EVENTS.ACTIVATE_DAMAGE, (args) => {
-      this.#currentAttackId = Date.now();
-      this.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
-      this.#playerAttackZone.setFrame(FIRE_ORIENTED[args.ori].animation);
-      this.#playerAttackZone.flipX = FIRE_ORIENTED[args.ori].flipX;
-      this.#playerAttackZone.enableBody(true, args.coords.centerX, args.coords.centerY, true, true);
-    });
-    
-    this.#player.events.on(PLAYER_EVENTS.DEACTIVATE_DAMAGE, () => {
-      this.#playerAttackZone.disableBody(true, true);
-    });
-    */
-
-
     this.scene.launch(SCENE_KEYS.HUD);
-    if (this.reaper) {
-      //@ts-ignore
-      this.scene.get(SCENE_KEYS.HUD).notifyReaperArrival();
-    }
+
     this.scene.bringToTop(SCENE_KEYS.HUD);
     this.#isGameOver = false;
 
