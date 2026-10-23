@@ -13,11 +13,11 @@ export class AchievementsMenu {
 
   show() {
     this.updateUI();
-    this.achMenu.style.display = 'flex';
+    this.achMenu.classList.remove('hidden');
   }
 
   hide() {
-    this.achMenu.style.display = 'none';
+    this.achMenu.classList.add('hidden');
   }
 
   updateUI() {
