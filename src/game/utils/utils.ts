@@ -5,7 +5,6 @@ import { AchivementKey, ACHIVMENTS_KEY, UINav } from '../../ui_html/UI-Controlle
 
 
 export function getTextConf(scene: Phaser.Scene) {
-  console.log("Scene : " + scene);
   let isDesk = scene.sys.game.device.os.desktop;
 
   return {

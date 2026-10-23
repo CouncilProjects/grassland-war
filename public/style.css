@@ -48,7 +48,7 @@ body {
   background-color: var(--bg-app-green);
   font-family: var(--font-sans);
   color: var(--text-main);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: 0;
 }
 
 #app,
@@ -221,10 +221,19 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-top: auto;
   padding-top: 15px;
   position: sticky;
   bottom: 0;
+  background-color: var(--panel-bg);
+  z-index: 2;
+}
+
+.highscore-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 15px;
+  position: sticky;
   background-color: var(--panel-bg);
   z-index: 2;
 }
@@ -372,6 +381,10 @@ progress::-moz-progress-bar {
   transition: transform var(--transition-speed) ease;
 }
 
+.settings-card:has(.settings-accordion[open]) {
+  padding-bottom: 0%;
+}
+
 .settings-accordion[open] summary::after {
   transform: rotate(180deg);
 }
@@ -458,7 +471,7 @@ progress::-moz-progress-bar {
   }
 
   .settings-actions {
-    margin-top: 10px;
+    margin-top: auto;
     padding-top: 10px;
   }
 
