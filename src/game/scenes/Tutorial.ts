@@ -58,7 +58,7 @@ export class TutorialScene extends Scene {
 
     // Stage Management
     this.currentStage = 1;
-    this.maxStages = 7;
+    this.maxStages = 8;
 
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
@@ -196,13 +196,10 @@ export class TutorialScene extends Scene {
         // Assuming Enemy constructor takes (scene, x, y, texture)
         this.tutorialEnemy = this.add.existing(new Npc(this, width / 2, height / 2 - 20, ASSET_KEYS.NPC_WALK_ANI_SHEET));
 
-        this.player.visible = false;
 
-        this.testPlayer = new Player(this, 30, height / 1.5 + 30, ASSET_KEYS.PLAYER_IDLE_ANI_SHEET);
 
         this.tutorialEnemy.activate(30, height / 1.5, new PhaserMath.Vector2(width / 2 + 200, height / 1.5));
         this.stageObjectsGroup.add(this.tutorialEnemy);
-        this.stageObjectsGroup.add(this.testPlayer);
         break;
 
       case 4:
@@ -233,6 +230,11 @@ export class TutorialScene extends Scene {
       case 7:
         const text7 = "The Reaper has a 10% spawn chance.\nDefeat it quickly as its attacks get faster every time it launches an attack.\nAt low HP, it teleports to the nearest lava, destroying it and starting its regeneration.\nGet close to stop its regeneration.";
         this.tutorialText?.setText(text7);
+        break;
+      case 8:
+        const text8 = "Lastly, completing achievements will earn you points you can use to get enchantments helping you achieve better times.";
+        this.tutorialText?.setText(text8);
+        break;
 
     }
   }
@@ -242,15 +244,8 @@ export class TutorialScene extends Scene {
   update(time, delta) {
     this.timeKeep += delta;
     // Handle core player movement and attack from InputManager
-    let input = this.inputManager.getInput();
-    this.player.performUpdate(delta, input.movement, input.attack);
 
     if (this.currentStage == 3) {
-      if (this.testPlayer.x < this.cameras.main.width / 2 + 200) {
-        this.testPlayer.performUpdate(delta, new PhaserMath.Vector2(1, 0), false);
-      } else {
-        this.testPlayer.setPosition(30, this.cameras.main.height / 1.5 + 30);
-      }
       if (this.tutorialEnemy.canAttack() && this.timeKeep > 5000.0) {
         this.timeKeep = 0;
         this.tutorialEnemy.didAttack();
