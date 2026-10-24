@@ -59,7 +59,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
       this.#attackManager.cancelAttack();
       this.state = EntityState.WALK;
       this.enterRegeneration();
-      this.#rage -= 1;
+      if (this.#rage > 5) {
+        this.#rage -= 2;
+      } else {
+        this.#rage -= 1;
+      }
       this.#healthBar.setBarColor(0xff0000);
     }, () => {
       this.#healthBar.setBarColor(0x8f466a)
@@ -169,7 +173,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
         }
       }
 
+      // regeneration interupted
       if (Phaser.Math.Distance.BetweenPointsSquared(this.#target, this) < 10000) {
+        if (this.#rage < 4) {
+          this.#rage += 2;
+        }
         this.#regenarating = false;
         this.lastRegen = 0;
       }
