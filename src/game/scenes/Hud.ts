@@ -146,6 +146,10 @@ export class HUD extends Scene {
 
   private exitToMenu = () => {
     this.scene.stop(SCENE_KEYS.MAIN_SCENE);
+    this.registry.remove(REGISTRY_KEYS.OBJECIVES);
+    this.registry.remove(REGISTRY_KEYS.BOSS_HP);
+    this.registry.remove(REGISTRY_KEYS.PLAYER_HP);
+    this.registry.remove(REGISTRY_KEYS.SPAWN_REAPER);
     //this.scene.start(SCENE_KEYS.PRELOAD);
     this.scene.stop();
     UINav.goToMainMenu();
