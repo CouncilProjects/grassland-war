@@ -340,11 +340,10 @@ export class Game extends Scene implements HasLava {
 
     this.physics.add.overlap(this.#player.attackManage.attackArea, this.#towers, (obj1, obj2) => {
       let tower = obj2 as Tower;
-      if (tower.lastAttackID != this.#player.attackManage.damageInstance) {
-        tower.applyDamage(this.#player.getDamageValue());
-        tower.lastAttackID = this.#player.attackManage.damageInstance;
-      }
-      if (tower.deathStatus == true) {
+      if (tower.deathStatus) return; //if its already dead pay it no mind
+      if (tower.lastAttackID == this.#player.attackManage.damageInstance) return; //if it has already been damaged pay it no mind
+
+      tower.applyDamage(this.#player.getDamageValue(), () => {
         let alive = this.#towers.filter((val) => !val.deathStatus).length;
         let index = this.#towers.indexOf(tower);
         let obj = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
@@ -355,7 +354,12 @@ export class Game extends Scene implements HasLava {
         if (alive <= 0) {
           this.enterBossStage();
         }
-      }
+
+      });
+      tower.lastAttackID = this.#player.attackManage.damageInstance;
+
+
+
 
     })
 
@@ -428,6 +432,7 @@ export class Game extends Scene implements HasLava {
   enterBossStage() {
     console.log("ENTERING BOSS STAGE");
     this.bgMusic.pause();
+
     this.bossBgMusic.play();
     this.#boss = new BossGate(this, this.mapWidth / 2, this.mapHeight / 2);
 

@@ -16,6 +16,8 @@ export class Tower extends Phaser.GameObjects.Container {
 
   lastAttackId: number;
 
+  onDeath: () => void;
+
 
 
   constructor(scene: Phaser.Scene, x: number, y: number, hp: number, spawnMinion: () => void) {
@@ -40,7 +42,10 @@ export class Tower extends Phaser.GameObjects.Container {
     this.#towerSprite.setFrame(Phaser.Math.Between(0, 15));
 
     this.#healthComponent.on(HealthEventKeys.DEATH, () => {
-      this.checkDeath();
+      this.markDeath();
+      if (this.onDeath) {
+        this.onDeath();
+      }
     })
 
 
@@ -79,23 +84,22 @@ export class Tower extends Phaser.GameObjects.Container {
     }
   }
 
-  public applyDamage(dam: number) {
+  public applyDamage(dam: number, onDeath?: () => void) {
     this.#healthComponent.current -= dam;
-    this.checkDeath();
+    if (onDeath) {
+      this.onDeath = onDeath;
+    }
   }
 
-  checkDeath() {
-    if (this.#healthComponent.current <= 0) {
-      this.#isdead = true;
-      this.remove(this.#healthComponent.bar);
-      this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_REPEAT, () => {
-        this.#towerSprite.play(ANIMATION_KEYS.TOWER.DESTROY);
-        this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-          this.body.enable = false;
-        })
+  markDeath() {
+    this.#isdead = true;
+    this.remove(this.#healthComponent.bar);
+    this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_REPEAT, () => {
+      this.#towerSprite.play(ANIMATION_KEYS.TOWER.DESTROY);
+      this.#towerSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+        this.body.enable = false;
       })
-      return;
-    }
+    })
   }
 
   get deathStatus() {
