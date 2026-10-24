@@ -13,6 +13,7 @@ export class InputManager {
     J: Phaser.Input.Keyboard.Key;
   };
 
+
   inputVector: Phaser.Math.Vector2;
 
   scene: Scene;
@@ -32,6 +33,10 @@ export class InputManager {
 
   attackOn: boolean;
 
+  bufferedAttack: boolean;
+  bufferedAttackTimer: number;
+  attackBufferTime: number = 250;
+
 
 
   isUp(): boolean {
@@ -49,15 +54,31 @@ export class InputManager {
     return this.cursors.right.isDown || this.wasd.D.isDown || this.joyLook.right;
   }
 
-  getInput() {
+  getInputMovement() {
     let playerx = this.isLeft() ? -1 : this.isRight() ? 1 : 0;
     let playery = this.isUp() ? -1 : this.isDown() ? 1 : 0;
-    let attackCommand = this.cursors.space.isDown || this.wasd.J.isDown || this.attackOn;
 
     this.inputVector.set(playerx, playery);
 
     this.inputVector.normalize();
-    return { movement: this.inputVector, attack: attackCommand }
+    return this.inputVector;
+  }
+
+  getInputAttack() {
+    let attackCommand = this.bufferedAttack || this.cursors.space.isDown || this.wasd.J.isDown || this.attackOn;
+
+    // if bufferedAttack was true it would be consumed first in the chain. 
+
+    if (this.bufferedAttack) {
+      this.bufferedAttack = false;
+      if (this.bufferedAttackTimer) {
+        clearTimeout(this.bufferedAttackTimer);
+      }
+    }
+
+
+    return attackCommand;
+
   }
 
   placeJoystick(pointer: Input.Pointer) {
@@ -168,9 +189,9 @@ export class InputManager {
       this.scene.scale.on(Scale.Events.RESIZE, this.resizeAttackButton, this);
 
       // @ts-ignore
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = true; });
+      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = true; this.bufferAttackCommand(); });
       //@ts-ignore
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_UP, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = false });
+      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_UP, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = false; });
     }
 
 
@@ -188,6 +209,25 @@ export class InputManager {
       D: Input.Keyboard.Key;
       J: Input.Keyboard.Key;
     };
+
+    scene.input.keyboard.on('keydown-SPACE', () => this.bufferAttackCommand());
+    scene.input.keyboard.on('keydown-J', () => this.bufferAttackCommand());
+  }
+
+
+
+  bufferAttackCommand() {
+    this.bufferedAttack = true;
+    if (this.bufferedAttackTimer) {
+      clearTimeout(this.bufferedAttackTimer);
+    }
+
+    this.bufferedAttackTimer = window.setTimeout(() => {
+      console.log("buffered attack lost");
+      this.bufferedAttack = false;
+      clearTimeout(this.bufferedAttackTimer);
+    }, this.attackBufferTime);
+
   }
 
   resizeAttackButton(gameSize) {
