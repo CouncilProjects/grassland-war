@@ -119,7 +119,10 @@ export function getChance(): boolean {
   const index = Math.floor(Math.random() * bag.length);
   const result = bag.splice(index, 1)[0];
 
-  if (bag.length === 0) {
+  //INFO: remake the bag, whenever its empty or the reaper token has been expended previously
+  // this, will make sure there is atleast 1 run between reaper appearances. 
+
+  if ((result == false && !bag.some((bool) => bool)) || bag.length === 0) {
     bag = makeChanceBag();
   }
 
