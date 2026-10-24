@@ -25,9 +25,9 @@ export class HUD extends Scene {
 
 
   create() {
-    this.healthBarPlayer = new HealthBar(this, 5, 5, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
+    this.healthBarPlayer = new HealthBar(this, 5, 15, REGISTRY_KEYS.PLAYER_HP, 0x20f032);
     let text = new GameObjects.Text(this, 0, 0, "Boss", getTextConf(this)).width;
-    this.healthBarBoss = new HealthBar(this, this.scale.width - (this.scale.width / 5) - text - 5, 5, REGISTRY_KEYS.BOSS_HP, 0xf02233, "Boss");
+    this.healthBarBoss = new HealthBar(this, this.scale.width - (this.scale.width / 5) - text - 10, 15, REGISTRY_KEYS.BOSS_HP, 0xf02233, "Boss");
 
     if (getRegistry(this, REGISTRY_KEYS.SPAWN_REAPER) == true) {
       this.notifyReaperArrival();
