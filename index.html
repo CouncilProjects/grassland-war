@@ -21,15 +21,24 @@
           <progress hidden="true" id="progressBar" max="100" value="0"></progress>
          <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
 
-          <div class="grid-2col-small">
-                     <button style="--bg-url:url('/gameBtn.webp');" id="startGameBtn" class="basic-btn" type="">
+
+         <!--HACK: because firefox has 'Form state restoration' it saves the dynamic state if stuff like inputs and buttons as a result after the 
+               initial load the buttons would show up as ENABLED (ignoring the disabled attribute) and only after JS made them disabled would they respond.
+              by placing the div in a form and using autocomplete=off this feature is disabled on firefox--> 
+        <form autocomplete="off">
+<div class="grid-2col-small">
+                     <button style="--bg-url:url('/gameBtn.webp');" id="startGameBtn" class="basic-btn" disabled>
             Start game
           </button>
-          <button style="--bg-url:url('/tutorialBtn.webp');" id="startTutBtn" class="basic-btn" type="">Start tutorial</button>
+          <button style="--bg-url:url('/tutorialBtn.webp');" id="startTutBtn" class="basic-btn" disabled>Start tutorial</button>
         <button id="settingsBtn" class="basic-btn" type="">Settings</button>
         <button id="achiveBtn" class="basic-btn" type="">Achivements</button>
           </div>
-          
+
+
+        </form>
+
+                    
         </div>
 
       <div hidden="true" id="ui-settings-menu" class="settings-card">
