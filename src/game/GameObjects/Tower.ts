@@ -85,10 +85,11 @@ export class Tower extends Phaser.GameObjects.Container {
   }
 
   public applyDamage(dam: number, onDeath?: () => void) {
-    this.#healthComponent.current -= dam;
     if (onDeath) {
       this.onDeath = onDeath;
     }
+    this.#healthComponent.current -= dam;
+
   }
 
   markDeath() {
