@@ -455,8 +455,8 @@ export class Game extends Scene implements HasLava {
           {
             minx: 24,
             miny: 24,
-            maxx: this.scale.width - 24,
-            maxy: this.scale.height - 24,
+            maxx: this.mapWidth - 24,
+            maxy: this.mapHeight - 24,
             always: true,
             strict: true
           }
@@ -516,8 +516,8 @@ export class Game extends Scene implements HasLava {
         {
           minx: 24,
           miny: 24,
-          maxx: this.scale.width - 24,
-          maxy: this.scale.height - 24,
+          maxx: this.mapWidth - 24,
+          maxy: this.mapHeight - 24,
           always: true,
           strict: true
         }
