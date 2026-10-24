@@ -6,9 +6,11 @@ export class AchievementsMenu {
   hardEl = document.getElementById("ach-hard") as HTMLParagraphElement;
   reaperEl = document.getElementById("ach-reaper") as HTMLParagraphElement;
   aciveBack = document.getElementById("achiveBackBtn") as HTMLButtonElement;
+  progressionBtn = document.getElementById("enchantBtn") as HTMLButtonElement;
 
-  constructor(onBack: () => void) {
+  constructor(onBack: () => void, onProgress: () => void) {
     this.aciveBack.addEventListener('click', onBack);
+    this.progressionBtn.addEventListener('click', onProgress);
   }
 
   show() {
@@ -59,4 +61,5 @@ export class AchievementsMenu {
     }
   }
 }
+
 

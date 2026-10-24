@@ -12,6 +12,7 @@ import { AttackManager } from "../components/attack-manager";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
 import { InputManager } from "../components/InputManager";
+import { UINav } from "../../ui_html/UI-Controller";
 const startHp = 10;
 const startSpeed = 50;
 
@@ -38,12 +39,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   private healthComponent: EntityHealth;
 
+  private inputSource: InputManager;
+
 
 
 
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
-    this.speed = CONFIG.PLAYER_SPEED;
+    let enchantments = UINav.progressionMenu.getAllocatedPoints();
+    this.speed = CONFIG.PLAYER_SPEED + enchantments.speed * CONFIG.ENCHANT_SPEED;
     this.state = EntityState.IDLE;
     this.depth = CONFIG.DEPTH_PLAYER;
 
@@ -53,7 +57,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.inputSource = new InputManager(scene, descktop);
 
     this.attackManager = new AttackManager(scene, ASSET_KEYS.ATTACK_SHEET);
-    this.healthComponent = new EntityHealth(scene, 0, 0, { registryUpdateFor: REGISTRY_KEYS.PLAYER_HP, max: CONFIG.PLAYER_HEALTH });
+    this.healthComponent = new EntityHealth(scene, 0, 0, { registryUpdateFor: REGISTRY_KEYS.PLAYER_HP, max: CONFIG.PLAYER_HEALTH + enchantments.endurance * CONFIG.ENCHANT_ENDURE });
 
     this.healthComponent.on(HealthEventKeys.DEATH, () => {
       if (this.onDeathCallback) {
@@ -91,7 +95,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
   }
 
   update(time: number, delta: number) {
-  performUpdate(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
 
     if (this.state != EntityState.ATTACK) {
       let movement = this.inputSource.getInputMovement();
@@ -157,7 +160,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
   }
 
   getDamageValue() {
-    return 1.0;
+    return 1.0 + UINav.progressionMenu.getAllocatedPoints().power * CONFIG.ENCHANT_POWER;
   }
 
 
@@ -191,9 +194,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   affectHealth(healthDelta: number, specialApplication?: (health: number) => number): void {
     if (specialApplication) {
-      this.healthComponent.current = specialApplication(this.healthComponent.current);
+      this.healthComponent.current = Math.min(this.healthComponent.max, specialApplication(this.healthComponent.current));
     } else {
-      this.healthComponent.current += healthDelta;
+      this.healthComponent.current = Math.max(this.healthComponent.current + healthDelta, this.healthComponent.max);
     }
   }
 

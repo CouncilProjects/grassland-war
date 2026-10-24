@@ -4,6 +4,8 @@ import { SettingsMenu } from "./SettingsMenu";
 import { HighScoreScreen } from "./HighScoreScreen.ts";
 import { DOMTimerLabel } from './DOMTimerLabel.ts'
 import { AchievementsMenu } from "./AchievementsMenu.ts";
+import { EnchantmentMenu } from "./EnchantmentMenu.ts";
+import { ASSET_KEYS } from "../game/scenes/asset_mappings/asset_maps.ts";
 export let game: Game;
 export let activeMusic;
 
@@ -15,16 +17,18 @@ class UINavigator {
   highscoreScreen: HighScoreScreen;
   timerLabel: DOMTimerLabel;
   achiveMenu: AchievementsMenu;
+  progressionMenu: EnchantmentMenu;
 
 
   constructor() {
     console.log("construction");
-    this.mainMenu = new MainMenu(this.goToSettingsMenu, this.goToAchivmentMenu, (g) => { game = g }, (m) => { activeMusic = m; });
+    this.mainMenu = new MainMenu(this.goToSettingsMenu, this.goToAchivmentMenu, (g) => { game = g; this.playMusic(); }, (m) => { activeMusic = m; });
 
     this.settingsMenu = new SettingsMenu(this.goToMainMenu);
     this.highscoreScreen = new HighScoreScreen(this.goToMainMenu);
+    this.progressionMenu = new EnchantmentMenu(this.goToAchivmentMenu);
     this.timerLabel = new DOMTimerLabel("game-timer");
-    this.achiveMenu = new AchievementsMenu(this.goToMainMenu);
+    this.achiveMenu = new AchievementsMenu(this.goToMainMenu, this.goToProgressionMenu);
 
 
     this.goToMainMenu();
@@ -34,13 +38,23 @@ class UINavigator {
     this.settingsMenu.hide();
     this.timerLabel.hide();
     this.achiveMenu.hide();
+    this.progressionMenu.hide();
     this.mainMenu.showUImenu();
+  }
+
+  goToProgressionMenu = () => {
+    this.mainMenu.hideUiMenu();
+    this.timerLabel.hide();
+    this.settingsMenu.hide();
+    this.achiveMenu.hide();
+    this.progressionMenu.show();
   }
 
   goToSettingsMenu = () => {
     this.mainMenu.hideUiMenu();
     this.timerLabel.hide();
     this.achiveMenu.hide();
+    this.progressionMenu.hide();
     this.settingsMenu.show();
   }
 
@@ -49,8 +63,14 @@ class UINavigator {
     this.mainMenu.hideUiMenu();
     this.settingsMenu.hide();
     this.timerLabel.hide();
+    this.progressionMenu.hide();
     this.achiveMenu.show();
-    this.achiveMenu.updateUI();
+  }
+
+  playMusic() {
+
+    activeMusic = game.sound.add(ASSET_KEYS.MENU_MUSIC, { loop: true, volume: this.settingsMenu.currentSettings.masterVolume * this.settingsMenu.currentSettings.bgmVolume });
+    activeMusic.play();
   }
 }
 
@@ -88,6 +108,10 @@ function shuffleBag(bag: boolean[]): boolean[] {
 }
 
 function makeChanceBag(): boolean[] {
+  if (localStorage.getItem("Phaser-firstTime-flag") == null) {
+    localStorage.setItem("Phaser-firstTime-flag", false);
+    return [false, false, true]; // make sure a first time player experiences reaper in the 3rd try.
+  }
   const bag = Array.from({ length: CHANCE_BAG_SIZE }, (_, i) => i < CHANCE_TRUE_COUNT);
   return shuffleBag(bag);
 }

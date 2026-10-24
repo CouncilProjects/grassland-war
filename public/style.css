@@ -95,7 +95,6 @@ canvas {
   padding: 24px;
   z-index: 10;
   max-width: 90vw;
-  width: 340px;
   display: flex;
   flex-direction: column;
 }
@@ -224,7 +223,6 @@ button {
   padding-top: 15px;
   position: sticky;
   bottom: 0;
-  background-color: var(--panel-bg);
   z-index: 2;
 }
 
@@ -234,7 +232,6 @@ button {
   gap: 10px;
   padding-top: 15px;
   position: sticky;
-  background-color: var(--panel-bg);
   z-index: 2;
 }
 
@@ -479,4 +476,150 @@ progress::-moz-progress-bar {
     padding: 8px 12px;
     font-size: 0.85rem;
   }
+}
+
+/* ==========================================
+   2-Column Enchantment Grid
+   ========================================== */
+
+.enchantment-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+/* Individual enchantment card in the grid */
+.enchant-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--border-radius);
+  padding: 10px;
+  gap: 8px;
+}
+
+.enchant-info {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.enchant-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  text-transform: capitalize;
+}
+
+.enchant-desc {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* Controls centered at the bottom of each card */
+.enchant-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.enchant-pts {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  min-width: 20px;
+  text-align: center;
+  color: var(--accent-green);
+}
+
+.enchant-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background-color: var(--accent-gray);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-speed) ease, transform 0.1s ease;
+}
+
+.enchant-btn:hover:not(:disabled) {
+  background-color: var(--accent-gray-hover);
+}
+
+.enchant-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.enchant-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.add-pt-btn {
+  background-color: var(--accent-green);
+  color: #0d1117;
+}
+
+.add-pt-btn:hover:not(:disabled) {
+  background-color: var(--accent-green-hover);
+}
+
+/* Landscape Mobile Tweaks for the 2-Column Panel */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui-enchant-menu.main-ui-menu {
+    padding: 10px 14px;
+    max-height: 92dvh;
+    width: 380px;
+    /* Slightly wider to accommodate 2 columns cleanly */
+  }
+
+  #enchantBackBtn {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+
+  }
+
+  #ui-enchant-menu h4 {
+    margin-bottom: 8px;
+    font-size: 1.05rem;
+  }
+
+  #ui-enchant-menu .points-display {
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+  }
+
+  #ui-enchant-menu .enchant-row {
+    padding: 4px;
+    gap: 3px;
+  }
+}
+
+.points-display {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--border-radius);
+  padding: 10px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent-green);
+  font-size: 1rem;
+  margin-bottom: 12px;
+}
+
+.points-display span {
+  color: var(--text-main);
+  font-size: 1.1rem;
 }

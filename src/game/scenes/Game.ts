@@ -256,7 +256,7 @@ export class Game extends Scene implements HasLava {
 
 
     this.#buffSpawnTimer = this.time.addEvent({
-      delay: CONFIG.BUFF_INTERVAL,
+      delay: CONFIG.BUFF_INTERVAL - UINav.progressionMenu.getAllocatedPoints().support * CONFIG.ENCHANT_SUPPORT,
       loop: true,
       callback: () => {
         spawnWithoutOverlap(
@@ -425,8 +425,6 @@ export class Game extends Scene implements HasLava {
       this.#time.increment();
     }
 
-    let input = this.#input.getInput();
-    this.#player.performUpdate(delta, input.movement, input.attack);
   }
 
   enterBossStage() {
@@ -436,12 +434,6 @@ export class Game extends Scene implements HasLava {
     this.bossBgMusic.play();
     this.#boss = new BossGate(this, this.mapWidth / 2, this.mapHeight / 2);
 
-    let objectives = getRegistry(this, REGISTRY_KEYS.OBJECIVES);
-    if (objectives == undefined) {
-      objectives = {};
-    }
-
-    objectives['boss'] = { x: this.#boss.x, y: this.#boss.y };
 
     setRegistry(this, REGISTRY_KEYS.OBJECIVES, { "boss": { x: this.#boss.x, y: this.#boss.y } });
 
@@ -571,7 +563,7 @@ export class Game extends Scene implements HasLava {
       let prev = hasNewHighscore(this.#time.seconds);
 
       if (prev != null) {
-        UINav.highscoreScreen.show(prev == -1 ? "none" : prev, UINav.timerLabel.formatDisplay(this.#time.seconds), UINav.settingsMenu.currentSettings.difficulty);
+        UINav.highscoreScreen.show(prev == -1 ? "none" : UINav.timerLabel.formatDisplay(prev), UINav.timerLabel.formatDisplay(this.#time.seconds), UINav.settingsMenu.currentSettings.difficulty);
         return;
       }
     }
