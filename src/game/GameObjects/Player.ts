@@ -11,6 +11,7 @@ import { DirectionalMovement, EntityState } from "../components/directional-anim
 import { AttackManager } from "../components/attack-manager";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
+import { InputManager } from "../components/InputManager";
 const startHp = 10;
 const startSpeed = 50;
 
@@ -47,6 +48,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.depth = CONFIG.DEPTH_PLAYER;
 
     this.directionalMovementComponent = new DirectionalMovement(this, PLAYER_ORIENTED);
+    let descktop = scene.sys.game.device.os.desktop;
+
+    this.inputSource = new InputManager(scene, descktop);
 
     this.attackManager = new AttackManager(scene, ASSET_KEYS.ATTACK_SHEET);
     this.healthComponent = new EntityHealth(scene, 0, 0, { registryUpdateFor: REGISTRY_KEYS.PLAYER_HP, max: CONFIG.PLAYER_HEALTH });
@@ -72,17 +76,27 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     // using setOffset overrides it, so both x and y have to se set again.
     this.body?.setOffset(4, 8);
 
+    this.scene = scene;
+
+
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
+    this.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    });
+
   }
 
   public get attackManage() {
     return this.attackManager;
   }
 
+  update(time: number, delta: number) {
   performUpdate(delta: number, input: Phaser.Math.Vector2, attackCommand: boolean) {
 
     if (this.state != EntityState.ATTACK) {
+      let movement = this.inputSource.getInputMovement();
 
-      if (input.x == 0 && input.y == 0) {
+      if (movement.x == 0 && movement.y == 0) {
         this.state = EntityState.IDLE;
       } else {
         this.state = EntityState.WALK;
@@ -91,14 +105,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
 
       //NOTE: 2026-09-24 : change no1 now delta is handled internally so no need for delta/1000
-      this.setVelocity(input.x * this.currentFrameSpeed, input.y * this.currentFrameSpeed);
+      this.setVelocity(movement.x * this.currentFrameSpeed, movement.y * this.currentFrameSpeed);
 
 
       // NOTE: 2026-09-25 : in the near future, maybe after the refactoring i want to look into maybe making a modifier/effects system to better handle changes base stats
       this.currentFrameSpeed = this.speed; // reset speed;
     }
 
-    if (this.state != EntityState.ATTACK && attackCommand) {
+    if (this.state != EntityState.ATTACK && this.inputSource.getInputAttack()) {
       this.body?.stop();
       this.state = EntityState.ATTACK;
       this.attackManager.positionAttack(this.getBounds(), this.directionalMovementComponent.oriantation, { sourceW: this.width, sourceH: this.height });
