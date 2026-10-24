@@ -45,7 +45,7 @@ export class MapBuff extends Phaser.Physics.Arcade.Sprite {
 export function makeHealBuff(scene: Phaser.Scene, x: number, y: number) {
   return new MapBuff(scene, x, y, 1, "HEAL",
     (a) => {
-      a.affectHealth(0, (currHp) => Math.min(10, currHp + 2));
+      a.affectHealth(0, (currHp) => currHp + 2);
     },
     ANIMATION_KEYS.BUFF.HEAL
   )
