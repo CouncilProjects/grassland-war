@@ -228,11 +228,16 @@ export class Game extends Scene implements HasLava {
       })
 
       this.physics.add.overlap(this.reaper.attackManager.attackArea, this.#player, (ob1, ob2) => {
-        this.#player.applyDamage(3, () => { this.handleGameOver() });
+        this.#player.applyDamage(CONFIG.REAPER_DAMAGE, () => { this.handleGameOver() });
       })
 
       this.physics.add.overlap(this.#player.attackManage.attackArea, this.reaper, (ob1, ob2) => {
         (ob2 as Reaper).applyDamage(this.#player.getDamageValue(), () => { this.reaper.destroy(); markAchivment("killedReaper") });
+      })
+
+      //NOTE: reaper attacks hit chasers as well.
+      this.physics.add.overlap(this.#npcGroup, this.reaper.attackManager.attackArea, (obj1, obj2) => {
+        (obj1 as Npc).applyDamage(CONFIG.REAPER_DAMAGE);
       })
     }
 
@@ -320,7 +325,7 @@ export class Game extends Scene implements HasLava {
         this.sound.play(ASSET_KEYS.NPC_ATTACK_SOUND, { volume: UINav.settingsMenu.currentSettings.masterVolume * UINav.settingsMenu.currentSettings.sfxVolume });
       }
       if (npc.canDamage()) {
-        this.#player.applyDamage(1, () => { this.handleGameOver() });
+        this.#player.applyDamage(CONFIG.CHASER_DAMAGE, () => { this.handleGameOver() });
         npc.didDamage();
       }
     });
