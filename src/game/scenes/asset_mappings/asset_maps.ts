@@ -1,5 +1,4 @@
 export const ASSET_KEYS = Object.freeze({
-  GRASS: 'grass-sky',
   LAVA: 'lava-patch',
   GRAVEL: "gravel-patch",
   RED_PARTICLE: 'red-part',
@@ -123,16 +122,12 @@ export const ASSETS: asset[] = [
   },
   {
     key: ASSET_KEYS.LAVA,
-    path: '/assets/particles/lava.jpg'
+    path: '/assets/particles/lava.png'
   },
   {
     key: ASSET_KEYS.RED_PARTICLE,
-    path: '/assets/particles/red.png'
+    path: '/assets/particles/red.webp'
   },
-  {
-    key: ASSET_KEYS.GRASS,
-    path: '/assets/skies/green-sky.webp'
-  }
 ]
 
 type spriteSheetAsset = asset & {
