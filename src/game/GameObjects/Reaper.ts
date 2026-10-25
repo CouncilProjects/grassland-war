@@ -123,8 +123,8 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
           },
           sourceW: 24,
           sourceH: 24,
-          attackW: 50,
-          attackH: 50,
+          attackW: 50 + (this.#rage > 4 ? 10 : 0),
+          attackH: 50 + (this.#rage > 4 ? 10 : 0),
           telegraph: {
             color: 0x6f07f5,
             timer: {
