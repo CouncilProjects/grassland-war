@@ -31,6 +31,16 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
 
   onDeath: () => void;
 
+  _lastAttackID: number;
+
+  set lastAttackID(id: number) {
+    this._lastAttackID = id;
+  }
+
+  get lastAttackID() {
+    return this._lastAttackID;
+  }
+
 
   #rage: number;
 

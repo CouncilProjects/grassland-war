@@ -232,7 +232,11 @@ export class Game extends Scene implements HasLava {
       })
 
       this.physics.add.overlap(this.#player.attackManage.attackArea, this.reaper, (ob1, ob2) => {
-        (ob2 as Reaper).applyDamage(this.#player.getDamageValue(), () => { this.reaper.destroy(); markAchivment("killedReaper") });
+        let rep = ob2 as Reaper;
+        if (rep.lastAttackID != this.#player.attackManage.damageInstance) {
+          rep.lastAttackID = this.#player.attackManage.damageInstance;
+          rep.applyDamage(this.#player.getDamageValue(), () => { this.reaper.destroy(); markAchivment("killedReaper") });
+        }
       })
 
       //NOTE: reaper attacks hit chasers as well.

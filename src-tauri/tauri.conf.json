@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "grassland-war",
   "version": "0.1.0",
-  "identifier": "com.afterdark.dev",
+  "identifier": "com.afterdark.grasslandwar",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:8080",

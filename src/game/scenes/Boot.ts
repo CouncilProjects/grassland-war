@@ -1,6 +1,5 @@
-import { SCENE_KEYS } from "../../Scene_Keys";
 import { Scene } from "phaser";
-import { ASSET_KEYS } from "./asset_mappings/asset_maps";
+import { SCENE_KEYS } from "../../Scene_Keys";
 
 export class BootScene extends Scene {
 
@@ -9,9 +8,6 @@ export class BootScene extends Scene {
   }
 
 
-  preload() {
-    this.load.image(ASSET_KEYS.GRASS, 'icon.svg');
-  }
 
   create() {
     this.scene.start(SCENE_KEYS.PRELOAD);
