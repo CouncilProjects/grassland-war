@@ -247,7 +247,7 @@ export class Game extends Scene implements HasLava {
     this.physics.world.setBounds(16, 16, this.mapWidth - 32, this.mapHeight - 32);
     this.cameras.main.setBounds(0, 0, this.mapWidth, this.mapHeight);
 
-    this.cameras.main.startFollow(this.#player);
+    this.cameras.main.startFollow(this.#player, true, 0.08, 0.08);
 
 
 
