@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "grassland war",
-        "width": 800,
-        "height": 600,
+        "width": 990,
+        "height": 540,
         "resizable": true,
         "fullscreen": false
       }

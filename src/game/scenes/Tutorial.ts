@@ -23,7 +23,6 @@ export class TutorialScene extends Scene {
   stage: number;
 
   player: Player;
-  inputManager: InputManager;
 
   currentStage: number;
   maxStages: number;
@@ -63,16 +62,12 @@ export class TutorialScene extends Scene {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
     // Device detection for input configuration
-    const isMobile = this.sys.game.device.os.android ||
-      this.sys.game.device.os.iOS ||
-      this.sys.game.device.os.iPad ||
-      this.sys.game.device.os.iPhone;
+    const isDesk = this.sys.game.device.os.desktop;
 
     // Initialize Player and Input Manager using existing classes
     this.player = new Player(this, width / 2, height / 2 + 60, ASSET_KEYS.PLAYER_IDLE_ANI_SHEET);
 
 
-    this.inputManager = new InputManager(this, !isMobile);
 
     // Groups for stage-specific entities (hazards, enemies, buffs)
     this.stageObjectsGroup = this.add.group();

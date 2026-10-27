@@ -299,6 +299,8 @@ button {
   font-family: inherit;
   font-size: 0.9rem;
   outline: none;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .settings-field select:focus {
