@@ -1,24 +1,30 @@
 import * as Phaser from "phaser";
 import { GLOBAL_EVENTS, globalEvent } from "../../events/globalEvents";
-import { PLAYER_EVENTS, PlayerEventPayloads } from "../../events/playerEvents";
-import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
+import { PlayerEventPayloads } from "../../events/playerEvents";
+import { REGISTRY_KEYS } from "../../events/registry";
 import { TypedEventEmitter } from "../../events/typedEmmiter";
-import { FIRE_ORIENTED, Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
-import { EnviromentAffectable } from "../utils/Interfaces";
-import { orientationToVec, vecToOrientation } from "../utils/utils";
-import { CONFIG } from "../config";
-import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
+import { UINav } from "../../ui_html/UI-Controller";
 import { AttackManager } from "../components/attack-manager";
-import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import {
+  DirectionalMovement,
+  EntityState,
+} from "../components/directional-animated-movement";
 import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
 import { InputManager } from "../components/InputManager";
-import { UINav } from "../../ui_html/UI-Controller";
+import { CONFIG } from "../config";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
+import {
+  FIRE_ORIENTED,
+  PLAYER_ORIENTED,
+} from "../scenes/asset_mappings/oriantation_ani_map";
+import { EnviromentAffectable } from "../utils/Interfaces";
 const startHp = 10;
 const startSpeed = 50;
 
-
-
-export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
+export class Player
+  extends Phaser.Physics.Arcade.Sprite
+  implements EnviromentAffectable
+{
   private speed: number;
   private currentFrameSpeed: number;
 
@@ -41,31 +47,35 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
 
   private inputSource: InputManager;
 
-
-
-
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
     let enchantments = UINav.progressionMenu.getAllocatedPoints();
-    this.speed = CONFIG.PLAYER_SPEED + enchantments.speed * CONFIG.ENCHANT_SPEED;
+    this.speed =
+      CONFIG.PLAYER_SPEED + enchantments.speed * CONFIG.ENCHANT_SPEED;
     this.state = EntityState.IDLE;
     this.depth = CONFIG.DEPTH_PLAYER;
 
-    this.directionalMovementComponent = new DirectionalMovement(this, PLAYER_ORIENTED);
+    this.directionalMovementComponent = new DirectionalMovement(
+      this,
+      PLAYER_ORIENTED,
+    );
     let descktop = scene.sys.game.device.os.desktop;
 
     this.inputSource = new InputManager(scene, descktop);
 
     this.attackManager = new AttackManager(scene, ASSET_KEYS.ATTACK_SHEET);
-    this.healthComponent = new EntityHealth(scene, 0, 0, { registryUpdateFor: REGISTRY_KEYS.PLAYER_HP, max: CONFIG.PLAYER_HEALTH + enchantments.endurance * CONFIG.ENCHANT_ENDURE });
+    this.healthComponent = new EntityHealth(scene, 0, 0, {
+      registryUpdateFor: REGISTRY_KEYS.PLAYER_HP,
+      max:
+        CONFIG.PLAYER_HEALTH + enchantments.endurance * CONFIG.ENCHANT_ENDURE,
+    });
 
     this.healthComponent.on(HealthEventKeys.DEATH, () => {
       if (this.onDeathCallback) {
         this.onDeathCallback();
       }
       globalEvent.emit(GLOBAL_EVENTS.PLAYER_DEATH, null);
-    })
-
+    });
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -76,18 +86,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     this.setCollideWorldBounds(true);
     this.body?.setSize(16, 16);
 
-    //NOTE: 2026-09-24 : while set size does by default (unless the 3rd param is false) a centering via x = frameWidth-width/2 
+    //NOTE: 2026-09-24 : while set size does by default (unless the 3rd param is false) a centering via x = frameWidth-width/2
     // using setOffset overrides it, so both x and y have to se set again.
     this.body?.setOffset(4, 8);
 
     this.scene = scene;
 
-
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.once(Phaser.GameObjects.Events.DESTROY, () => {
       this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     });
-
   }
 
   public get attackManage() {
@@ -95,7 +103,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
   }
 
   update(time: number, delta: number) {
-
     if (this.state != EntityState.ATTACK) {
       let movement = this.inputSource.getInputMovement();
 
@@ -105,11 +112,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
         this.state = EntityState.WALK;
       }
 
-
-
       //NOTE: 2026-09-24 : change no1 now delta is handled internally so no need for delta/1000
-      this.setVelocity(movement.x * this.currentFrameSpeed, movement.y * this.currentFrameSpeed);
-
+      this.setVelocity(
+        movement.x * this.currentFrameSpeed,
+        movement.y * this.currentFrameSpeed,
+      );
 
       // NOTE: 2026-09-25 : in the near future, maybe after the refactoring i want to look into maybe making a modifier/effects system to better handle changes base stats
       this.currentFrameSpeed = this.speed; // reset speed;
@@ -118,52 +125,62 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     if (this.state != EntityState.ATTACK && this.inputSource.getInputAttack()) {
       this.body?.stop();
       this.state = EntityState.ATTACK;
-      this.attackManager.positionAttack(this.getBounds(), this.directionalMovementComponent.oriantation, { sourceW: this.width, sourceH: this.height });
-      this.on('animationupdate', this.attackAnimation);
-      this.once('animationcomplete', () => {
+      this.attackManager.positionAttack(
+        this.getBounds(),
+        this.directionalMovementComponent.oriantation,
+        {
+          sourceW: this.width,
+          sourceH: this.height,
+          attackW: 1.25 * this.width,
+          attackH: 1.25 * this.height,
+        },
+      );
+      this.on("animationupdate", this.attackAnimation);
+      this.once("animationcomplete", () => {
         //this.events.emit(PLAYER_EVENTS.DEACTIVATE_DAMAGE, null);
         this.attackManager.hideSprite();
         this.attackManager.disableBody();
         this.state = EntityState.IDLE;
-        this.off('animationupdate', this.attackAnimation);
+        this.off("animationupdate", this.attackAnimation);
       });
     }
 
-    this.directionalMovementComponent.performUpdate(this.body.velocity, this.state);
+    this.directionalMovementComponent.performUpdate(
+      this.body.velocity,
+      this.state,
+    );
     if (this.attackManager.attackArea.enable) {
       this.attackManager.disableBody();
     }
   }
 
-
-
-
-
-
-
-
-  attackAnimation = (anim: Phaser.Animations.Animation, frame: Phaser.Animations.AnimationFrame) => {
+  attackAnimation = (
+    anim: Phaser.Animations.Animation,
+    frame: Phaser.Animations.AnimationFrame,
+  ) => {
     if (frame.index == 4) {
       this.applyAttack();
     }
-  }
+  };
 
   private applyAttack() {
-
-
     //this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.directionalMovementComponent.oriantation });
     this.scene.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
 
-    this.attackManager.stopAtFrame(FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation);
-    this.attackManager.attackSprite.flipX = FIRE_ORIENTED[this.directionalMovementComponent.oriantation].flipX;
+    this.attackManager.stopAtFrame(
+      FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation,
+    );
+    this.attackManager.attackSprite.flipX =
+      FIRE_ORIENTED[this.directionalMovementComponent.oriantation].flipX;
     this.attackManager.enableBody();
   }
 
   getDamageValue() {
-    return 1.0 + UINav.progressionMenu.getAllocatedPoints().power * CONFIG.ENCHANT_POWER;
+    return (
+      1.0 +
+      UINav.progressionMenu.getAllocatedPoints().power * CONFIG.ENCHANT_POWER
+    );
   }
-
-
 
   destroy(fromScene?: boolean): void {
     super.destroy();
@@ -181,27 +198,43 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     }
   }
 
-
-
   // NOTE: NEEDED FOR EnviromentAffectable IMPLEMENTATION
-  affectSpeed(speedDelta: number, specialApplication?: (originSpeed: number, current: number) => number): void {
+  affectSpeed(
+    speedDelta: number,
+    specialApplication?: (originSpeed: number, current: number) => number,
+  ): void {
     if (specialApplication) {
-      this.currentFrameSpeed = specialApplication(this.speed, this.currentFrameSpeed);
+      this.currentFrameSpeed = specialApplication(
+        this.speed,
+        this.currentFrameSpeed,
+      );
     } else {
       this.currentFrameSpeed += speedDelta;
     }
   }
 
-  affectHealth(healthDelta: number, specialApplication?: (health: number) => number): void {
+  affectHealth(
+    healthDelta: number,
+    specialApplication?: (health: number) => number,
+  ): void {
     if (specialApplication) {
-      this.healthComponent.current = Math.min(this.healthComponent.max, specialApplication(this.healthComponent.current));
+      this.healthComponent.current = Math.min(
+        this.healthComponent.max,
+        specialApplication(this.healthComponent.current),
+      );
     } else {
-      this.healthComponent.current = Math.max(this.healthComponent.current + healthDelta, this.healthComponent.max);
+      this.healthComponent.current = Math.max(
+        this.healthComponent.current + healthDelta,
+        this.healthComponent.max,
+      );
     }
   }
 
-
-  affectBaseSpeed(speedDelta: number, time: number, specialApplication: (originalSpeed: number) => number): void {
+  affectBaseSpeed(
+    speedDelta: number,
+    time: number,
+    specialApplication: (originalSpeed: number) => number,
+  ): void {
     let original = this.speed;
     let difference = 0;
     if (specialApplication) {
@@ -210,8 +243,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAf
     } else {
       this.speed += speedDelta;
     }
-    this.scene.time.delayedCall(
-      time, () => { this.speed -= difference });
+    this.scene.time.delayedCall(time, () => {
+      this.speed -= difference;
+    });
   }
 
   teleport(x: number, y: number): void {
