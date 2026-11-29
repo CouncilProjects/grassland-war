@@ -25,6 +25,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": "all",
     "icon": [
       "icons/32x32.png",
@@ -35,6 +36,18 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "requireSignedVersion": true,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERGNTdFQTIyOTExQkYyMjcKUldRbjhodVJJdXBYM3lWazdmNGY3ZWZENHhFMDVCTFZ1WGVTYUlKNUo4MjY3VW1OSTFFSXY3U2EK",
+      "endpoints": [
+        "https://github.com/CouncilProjects/grassland-war/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }
