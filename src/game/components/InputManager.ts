@@ -1,9 +1,16 @@
-import { Input, Scene, Math as phaserMath, GameObjects, Scale, Game, Geom } from "phaser";
+import {
+  Input,
+  Scene,
+  Math as phaserMath,
+  GameObjects,
+  Scale,
+  Game,
+  Geom,
+} from "phaser";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
-
+import { UINav } from "../../ui_html/UI-Controller";
 
 export class InputManager {
-
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd: {
     W: Phaser.Input.Keyboard.Key;
@@ -12,7 +19,6 @@ export class InputManager {
     D: Phaser.Input.Keyboard.Key;
     J: Phaser.Input.Keyboard.Key;
   };
-
 
   inputVector: Phaser.Math.Vector2;
 
@@ -28,16 +34,14 @@ export class InputManager {
     up: false,
     down: false,
     left: false,
-    right: false
-  }
+    right: false,
+  };
 
   attackOn: boolean;
 
   bufferedAttack: boolean;
   bufferedAttackTimer: number;
   attackBufferTime: number = 250;
-
-
 
   isUp(): boolean {
     return this.cursors.up.isDown || this.wasd.W.isDown || this.joyLook.up;
@@ -51,7 +55,9 @@ export class InputManager {
   }
 
   isRight(): boolean {
-    return this.cursors.right.isDown || this.wasd.D.isDown || this.joyLook.right;
+    return (
+      this.cursors.right.isDown || this.wasd.D.isDown || this.joyLook.right
+    );
   }
 
   getInputMovement() {
@@ -65,9 +71,13 @@ export class InputManager {
   }
 
   getInputAttack() {
-    let attackCommand = this.bufferedAttack || this.cursors.space.isDown || this.wasd.J.isDown || this.attackOn;
+    let attackCommand =
+      this.bufferedAttack ||
+      this.cursors.space.isDown ||
+      this.wasd.J.isDown ||
+      this.attackOn;
 
-    // if bufferedAttack was true it would be consumed first in the chain. 
+    // if bufferedAttack was true it would be consumed first in the chain.
 
     if (this.bufferedAttack) {
       this.bufferedAttack = false;
@@ -76,9 +86,7 @@ export class InputManager {
       }
     }
 
-
     return attackCommand;
-
   }
 
   placeJoystick(pointer: Input.Pointer) {
@@ -108,7 +116,7 @@ export class InputManager {
         down: false,
         up: false,
         right: false,
-        left: false
+        left: false,
       };
       this.joyThumb.setPosition(this.joyBase.x, this.joyBase.y);
       return;
@@ -124,21 +132,17 @@ export class InputManager {
 
     let degrees = angle * (180 / Math.PI);
 
-    // Now the area will be sliced into 8 sectors. 
+    // Now the area will be sliced into 8 sectors.
     // each covering 45 degrees, we will place a 22.5 degree offset so they "share the middle"
 
-    let sector = Math.floor((degrees + 22.5 + 360) % 360 / 45);
-
-
+    let sector = Math.floor(((degrees + 22.5 + 360) % 360) / 45);
 
     this.joyLook = {
       right: sector === 0 || sector === 1 || sector === 7,
       down: sector === 1 || sector === 2 || sector === 3,
       left: sector === 3 || sector === 4 || sector === 5,
-      up: sector === 5 || sector === 6 || sector === 7
+      up: sector === 5 || sector === 6 || sector === 7,
     };
-
-
   }
 
   removeJoystick(pointer: Input.Pointer) {
@@ -150,15 +154,13 @@ export class InputManager {
       down: false,
       up: false,
       right: false,
-      left: false
+      left: false,
     };
-
   }
-
 
   constructor(scene: Scene, isDesktop: boolean) {
     if (!scene.input.keyboard) {
-      throw new Error('Keyboard plugin is not enabled in this scene.');
+      throw new Error("Keyboard plugin is not enabled in this scene.");
     }
 
     this.scene = scene;
@@ -167,41 +169,78 @@ export class InputManager {
     this.cursors = scene.input.keyboard?.createCursorKeys();
 
     if (!isDesktop) {
-      this.joyBase = scene.add.image(0, 0, ASSET_KEYS.JOYSTICKBASE).setScale(0.2).setVisible(false).setDepth(20).setScrollFactor(0);
-      this.joyThumb = scene.add.image(0, 0, ASSET_KEYS.JOYSTICKTHUMB).setScale(0.2).setVisible(false).setDepth(20).setScrollFactor(0);
-
+      this.joyBase = scene.add
+        .image(0, 0, ASSET_KEYS.JOYSTICKBASE)
+        .setScale(0.2)
+        .setVisible(false)
+        .setDepth(20)
+        .setScrollFactor(0);
+      this.joyThumb = scene.add
+        .image(0, 0, ASSET_KEYS.JOYSTICKTHUMB)
+        .setScale(0.2)
+        .setVisible(false)
+        .setDepth(20)
+        .setScrollFactor(0);
 
       //this.attackButton = scene.add.rectangle(scene.scale.width - 200, scene.scale.height - 200, 200, 100, 0xff0000, 0.4).setDepth(200).setScrollFactor(0);
 
-      this.attackButton = scene.add.container(scene.scale.width - 25, scene.scale.height - 25).setDepth(20).setScrollFactor(0);
+      this.attackButton = scene.add
+        .container(scene.scale.width - 25, scene.scale.height - 25)
+        .setDepth(20)
+        .setScrollFactor(0);
 
       this.attackButton.add(scene.add.circle(0, 0, 25, 0xff0000, 0.5));
-      this.attackButton.add(scene.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET).setFrame(2));
+      this.attackButton.add(
+        scene.add.image(0, 0, ASSET_KEYS.ATTACK_SHEET).setFrame(2),
+      );
 
       scene.input.on(Input.Events.POINTER_DOWN, this.placeJoystick, this);
       scene.input.on(Input.Events.POINTER_UP, this.removeJoystick, this);
       scene.input.on(Input.Events.POINTER_MOVE, this.dragDetection, this);
-      scene.input.on(Input.Events.POINTER_DOWN_OUTSIDE, this.placeJoystick, this);
-      scene.input.on(Input.Events.POINTER_UP_OUTSIDE, this.removeJoystick, this);
+      scene.input.on(
+        Input.Events.POINTER_DOWN_OUTSIDE,
+        this.placeJoystick,
+        this,
+      );
+      scene.input.on(
+        Input.Events.POINTER_UP_OUTSIDE,
+        this.removeJoystick,
+        this,
+      );
 
-      this.attackButton.setInteractive(new Geom.Circle(0, 0, 25), Geom.Circle.Contains); //a container does not have an area by default.
+      this.attackButton.setInteractive(
+        new Geom.Circle(0, 0, 25),
+        Geom.Circle.Contains,
+      ); //a container does not have an area by default.
 
       this.scene.scale.on(Scale.Events.RESIZE, this.resizeAttackButton, this);
+      this.resizeAttackButton();
 
       // @ts-ignore
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_DOWN, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = true; this.bufferAttackCommand(); });
+      this.attackButton.on(
+        Input.Events.GAMEOBJECT_POINTER_DOWN,
+        (_pointer, _localx, _loacaly, event) => {
+          event.stopPropagation();
+          this.attackOn = true;
+          this.bufferAttackCommand();
+        },
+      );
       //@ts-ignore
-      this.attackButton.on(Input.Events.GAMEOBJECT_POINTER_UP, (_pointer, _localx, _loacaly, event) => { event.stopPropagation(); this.attackOn = false; });
+      this.attackButton.on(
+        Input.Events.GAMEOBJECT_POINTER_UP,
+        (_pointer, _localx, _loacaly, event) => {
+          event.stopPropagation();
+          this.attackOn = false;
+        },
+      );
     }
-
-
 
     this.wasd = scene.input.keyboard.addKeys({
       W: Input.Keyboard.KeyCodes.W,
       A: Input.Keyboard.KeyCodes.A,
       S: Input.Keyboard.KeyCodes.S,
       D: Input.Keyboard.KeyCodes.D,
-      J: Input.Keyboard.KeyCodes.J
+      J: Input.Keyboard.KeyCodes.J,
     }) as {
       W: Input.Keyboard.Key;
       A: Input.Keyboard.Key;
@@ -210,11 +249,9 @@ export class InputManager {
       J: Input.Keyboard.Key;
     };
 
-    scene.input.keyboard.on('keydown-SPACE', () => this.bufferAttackCommand());
-    scene.input.keyboard.on('keydown-J', () => this.bufferAttackCommand());
+    scene.input.keyboard.on("keydown-SPACE", () => this.bufferAttackCommand());
+    scene.input.keyboard.on("keydown-J", () => this.bufferAttackCommand());
   }
-
-
 
   bufferAttackCommand() {
     this.bufferedAttack = true;
@@ -227,11 +264,22 @@ export class InputManager {
       this.bufferedAttack = false;
       clearTimeout(this.bufferedAttackTimer);
     }, this.attackBufferTime);
-
   }
 
-  resizeAttackButton(gameSize) {
-    console.log("called");
-    this.attackButton.setPosition(gameSize.width - 70, gameSize.height - 70);
+  resizeAttackButton() {
+    const settings = UINav.settingsMenu.currentSettings;
+    const x = (settings.attackButtonX / 100) * this.scene.scale.width;
+    const y = (settings.attackButtonY / 100) * this.scene.scale.height;
+    this.attackButton.setPosition(x, y);
+
+    // Also update the size if needed
+    const circle = this.attackButton.getAt(0) as GameObjects.Arc;
+    circle.setRadius(settings.attackButtonSize);
+
+    // Update interactive area
+    this.attackButton.setInteractive(
+      new Geom.Circle(0, 0, settings.attackButtonSize),
+      Geom.Circle.Contains,
+    );
   }
 }

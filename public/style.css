@@ -22,8 +22,10 @@
   --color-danger-border: rgba(255, 75, 75, 0.4);
 
   /* Typography */
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  --font-mono: 'Courier New', Courier, Consolas, monospace;
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+  --font-mono: "Courier New", Courier, Consolas, monospace;
 
   /* Design Properties */
   --border-radius: 8px;
@@ -94,12 +96,12 @@ canvas {
   backdrop-filter: blur(8px);
   padding: 24px;
   z-index: 10;
-  max-width: 90vw;
+  max-width: 90dvw;
   display: flex;
   flex-direction: column;
 }
 
-.main-ui-menu>* {
+.main-ui-menu > * {
   margin: 2px 0;
 }
 
@@ -116,8 +118,8 @@ canvas {
   backdrop-filter: blur(8px);
   padding: 20px;
   z-index: 20;
-  width: 340px;
-  max-width: 90vw;
+  width: 440px;
+  max-width: 90dvw;
   max-height: 85dvh;
   display: flex;
   flex-direction: column;
@@ -125,8 +127,10 @@ canvas {
   overscroll-behavior: contain;
 }
 
-.settings-card>details,
-.settings-card>.settings-field {
+.settings-card > details,
+.settings-card > .settings-field,
+.settings-card > button,
+.settings-card > div {
   flex-shrink: 0;
 }
 
@@ -213,6 +217,81 @@ button {
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
+}
+
+.start-game-btn {
+  --bg-url: url("/gameBtn.webp");
+}
+
+.start-tut-btn {
+  --bg-url: url("/tutorialBtn.webp");
+}
+
+.attack-pos-open-btn {
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.attack-pos-layout {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+}
+
+.attack-pos-controls {
+  flex: 1;
+  min-width: 150px;
+}
+
+.attack-pos-panel {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  max-width: 100%;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.attack-pos-title {
+  margin-top: 0;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.atk-preview-container {
+  position: relative;
+  width: 140px;
+  min-width: 140px;
+  background: #1a1d29;
+  border: 1px dashed var(--panel-border);
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  aspect-ratio: var(--screen-ratio, 16/9);
+}
+
+.atk-preview-circle {
+  position: absolute;
+  width: calc(50px * var(--scale-factor));
+  height: calc(50px * var(--scale-factor));
+  background-color: #f55;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: white;
+}
+
+.attack-pos-back-btn {
+  width: fit-content;
+  align-self: self-end;
+  top: 5%;
+  right: 5%;
+  position: absolute;
 }
 
 /* Action button variations pinned at bottom */
@@ -375,7 +454,7 @@ progress::-moz-progress-bar {
 }
 
 .settings-accordion summary::after {
-  content: '▲';
+  content: "▲";
   font-size: 0.7rem;
   transition: transform var(--transition-speed) ease;
 }
@@ -392,7 +471,7 @@ progress::-moz-progress-bar {
   display: none;
 }
 
-.settings-accordion>div {
+.settings-accordion > div {
   padding: 12px 14px 4px 14px;
 }
 
@@ -551,7 +630,9 @@ progress::-moz-progress-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--transition-speed) ease, transform 0.1s ease;
+  transition:
+    background-color var(--transition-speed) ease,
+    transform 0.1s ease;
 }
 
 .enchant-btn:hover:not(:disabled) {
@@ -589,7 +670,6 @@ progress::-moz-progress-bar {
     position: absolute;
     top: 0px;
     right: 0px;
-
   }
 
   #ui-enchant-menu h4 {

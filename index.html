@@ -1,196 +1,328 @@
 <!doctype html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/icon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <link rel="stylesheet" href="/style.css">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="/style.css" />
     <title>Grassland - War</title>
+  </head>
 
-    </head>
-
-<body>
-    <div id="app" style="position:relative">
-        <div id="game-container"></div>
+  <body>
+    <div id="app" style="position: relative">
+      <div id="game-container"></div>
 
       <div id="game-timer" class="game-timer hidden">Time: 0s</div>
 
-        <div id="UIMainMenu" class="main-ui-menu">
-          <h1>Grassland wars</h1>
-          <label id="progressLabel" for="progressBar" hidden='true'>Asset load progress:</label>
-          <progress hidden="true" id="progressBar" max="100" value="0"></progress>
-         <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
+      <div id="UIMainMenu" class="main-ui-menu">
+        <h1>Grassland wars</h1>
+        <label id="progressLabel" for="progressBar" hidden="true"
+          >Asset load progress:</label
+        >
+        <progress hidden="true" id="progressBar" max="100" value="0"></progress>
+        <label for="UIMainMenu" id="progressLabelNOboot">Loading...</label>
 
-
-         <!--HACK: because firefox has 'Form state restoration' it saves the dynamic state if stuff like inputs and buttons as a result after the 
+        <!--HACK: because firefox has 'Form state restoration' it saves the dynamic state if stuff like inputs and buttons as a result after the 
                initial load the buttons would show up as ENABLED (ignoring the disabled attribute) and only after JS made them disabled would they respond.
-              by placing the div in a form and using autocomplete=off this feature is disabled on firefox--> 
+              by placing the div in a form and using autocomplete=off this feature is disabled on firefox-->
         <form autocomplete="off">
-<div class="grid-2col-small">
-                     <button style="--bg-url:url('/gameBtn.webp');" id="startGameBtn" class="basic-btn" disabled type="button">
-            Start game
-          </button>
-          <button style="--bg-url:url('/tutorialBtn.webp');" id="startTutBtn" class="basic-btn" disabled type="button">Start tutorial</button>
-        <button id="settingsBtn" class="basic-btn" type="button">Settings</button>
-        <button id="achiveBtn" class="basic-btn" type="button">Achivements</button>
+          <div class="grid-2col-small">
+            <button
+              class="basic-btn start-game-btn"
+              id="startGameBtn"
+              disabled
+              type="button"
+            >
+              Start game
+            </button>
+            <button
+              class="basic-btn start-tut-btn"
+              id="startTutBtn"
+              disabled
+              type="button"
+            >
+              Start tutorial
+            </button>
+            <button id="settingsBtn" class="basic-btn" type="button">
+              Settings
+            </button>
+            <button id="achiveBtn" class="basic-btn" type="button">
+              Achivements
+            </button>
           </div>
-
-
         </form>
-
-                    
-        </div>
+      </div>
 
       <div hidden="true" id="ui-settings-menu" class="settings-card">
-    <h2 class="settings-title">Game Settings</h2>
-    
-    <!-- Collapsible Audio Controls Section -->
-    <details class="settings-accordion">
-        <summary>Audio Controls</summary>
-        
-        <!-- Master Volume -->
-        <div class="settings-field">
+        <h2 class="settings-title">Game Settings</h2>
+
+        <!-- Collapsible Audio Controls Section -->
+        <details class="settings-accordion">
+          <summary>Audio Controls</summary>
+
+          <!-- Master Volume -->
+          <div class="settings-field">
             <label for="master-vol">Master Volume</label>
-            <input type="range" id="master-vol" min="0" max="100" value="100">
-        </div>
+            <input type="range" id="master-vol" min="0" max="100" value="100" />
+          </div>
 
-        <!-- Background Music Volume -->
-        <div class="settings-field">
+          <!-- Background Music Volume -->
+          <div class="settings-field">
             <label for="bgm-vol">BG Music Volume</label>
-            <input type="range" id="bgm-vol" min="0" max="100" value="100">
-        </div>
+            <input type="range" id="bgm-vol" min="0" max="100" value="100" />
+          </div>
 
-        <!-- Sound Effects Volume -->
-        <div class="settings-field">
+          <!-- Sound Effects Volume -->
+          <div class="settings-field">
             <label for="sfx-vol">Sound Effects Volume</label>
-            <input type="range" id="sfx-vol" min="0" max="100" value="100">
-        </div>
-    </details>
+            <input type="range" id="sfx-vol" min="0" max="100" value="100" />
+          </div>
+        </details>
 
-     <div class="settings-field">
-        <label for="difficulty">Difficulty</label>
-        <select id="difficulty">
+        <div class="settings-field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
             <option value="easy">Easy</option>
             <option value="medium" selected>Medium</option>
             <option value="hard">Hard</option>
-        </select>
-    </div>
+          </select>
+        </div>
 
+        <button
+          type="button"
+          class="settings-btn attack-pos-open-btn"
+          id="open-attack-pos-btn"
+        >
+          Set attack button Position
+        </button>
 
-    <!-- Save and Cancel Buttons -->
-    <div class="settings-actions">
-        <button type="button" class="settings-btn exit-btn">Exit</button>
-        <button hidden="true" type="button" class="settings-btn cancel-btn">Cancel</button>
-        <button hidden="true" type="button" class="settings-btn save-btn">Save</button>
-    </div>
-</div>
+        <div hidden="true" id="ui-attack-pos-panel" class="attack-pos-panel">
+          <h3 class="attack-pos-title">Attack Button Controls</h3>
+          <p>This feature only works for mobile.</p>
+
+          <div class="attack-pos-layout">
+            <div class="attack-pos-controls">
+              <div class="settings-field">
+                <label for="atk-size"
+                  >Button Size (Radius):
+                  <span id="atk-size-val">25</span></label
+                >
+                <input
+                  type="range"
+                  id="atk-size"
+                  min="15"
+                  max="60"
+                  value="25"
+                />
+              </div>
+
+              <div class="settings-field">
+                <label for="atk-x"
+                  >X Position (%): <span id="atk-x-val">90</span>%</label
+                >
+                <input type="range" id="atk-x" min="5" max="95" value="90" />
+              </div>
+
+              <div class="settings-field">
+                <label for="atk-y"
+                  >Y Position (%): <span id="atk-y-val">90</span>%</label
+                >
+                <input type="range" id="atk-y" min="5" max="95" value="90" />
+              </div>
+            </div>
+
+            <div
+              class="atk-preview-container"
+              id="atk-preview-container"
+              data-preview-size="130"
+              style="--scale-factor: 1"
+            >
+              <div id="atk-preview-circle" class="atk-preview-circle"></div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="attack-pos-back-btn"
+            id="close-attack-pos-btn"
+          >
+            X
+          </button>
+        </div>
+
+        <!-- Save and Cancel Buttons -->
+        <div class="settings-actions">
+          <button type="button" class="settings-btn exit-btn">Exit</button>
+          <button hidden="true" type="button" class="settings-btn cancel-btn">
+            Cancel
+          </button>
+          <button hidden="true" type="button" class="settings-btn save-btn">
+            Save
+          </button>
+        </div>
+      </div>
 
       <div id="HighScore" class="HighScore hidden">
-    <h1>New best time!</h1>
-    
-    <p class="highscore-row red-bg">
-        <span>Previous best time:</span> 
-        <span id="prev-time-span">0:00:00</span>
-    </p>  
-    
-    <p class="highscore-row green-bg">
-        <span>New best time:</span> 
-        <span id="new-time-span">0:00:00</span>
-    </p>
-    
-    <p class="highscore-row highscore-difficulty">
-        <span>For difficulty level:</span> 
-        <span id="difficulty-span">Normal</span>
-    </p>
-    
-    <div class="highscore-actions">
-        <button type="button" class="settings-btn cancel-btn" id="menu-btn">Menu</button>
-        <button type="button" class="settings-btn save-btn" id="restart-btn">Restart</button>
-    </div>
-</div>
+        <h1>New best time!</h1>
+
+        <p class="highscore-row red-bg">
+          <span>Previous best time:</span>
+          <span id="prev-time-span">0:00:00</span>
+        </p>
+
+        <p class="highscore-row green-bg">
+          <span>New best time:</span>
+          <span id="new-time-span">0:00:00</span>
+        </p>
+
+        <p class="highscore-row highscore-difficulty">
+          <span>For difficulty level:</span>
+          <span id="difficulty-span">Normal</span>
+        </p>
+
+        <div class="highscore-actions">
+          <button type="button" class="settings-btn cancel-btn" id="menu-btn">
+            Menu
+          </button>
+          <button type="button" class="settings-btn save-btn" id="restart-btn">
+            Restart
+          </button>
+        </div>
+      </div>
 
       <div id="AchivementMenu" class="main-ui-menu hidden">
-  <h4>Achievements</h4>
-  <div class="grid-2col-small">
-    <p id="ach-easy">Win in easy</p>
-    <p id="ach-medium">Win in medium</p>
-    <p id="ach-hard">Win in hard</p>
-    <p id="ach-reaper">Kill the reaper</p>
-  </div>
-        <button id="achiveBackBtn" type="button" class="settings-btn exit-btn">Exit</button>
+        <h4>Achievements</h4>
+        <div class="grid-2col-small">
+          <p id="ach-easy">Win in easy</p>
+          <p id="ach-medium">Win in medium</p>
+          <p id="ach-hard">Win in hard</p>
+          <p id="ach-reaper">Kill the reaper</p>
+        </div>
+        <button id="achiveBackBtn" type="button" class="settings-btn exit-btn">
+          Exit
+        </button>
         <button id="enchantBtn" type="button" class="basic-btn">Enchant</button>
-
-</div>
+      </div>
 
       <!-- Enchantment Panel -->
-<div id="ui-enchant-menu" class="main-ui-menu hidden">
-  <h4>Enchantments</h4>
-  
-  <div class="points-display">
-    Available Points: <span id="available-points">0</span>
-  </div>
+      <div id="ui-enchant-menu" class="main-ui-menu hidden">
+        <h4>Enchantments</h4>
 
-  <div class="enchantment-list">
-    <!-- Power -->
-    <div class="enchant-row">
-      <div class="enchant-info">
-        <span class="enchant-name">Power</span>
-        <span class="enchant-desc">+25% damage / pt</span>
-      </div>
-      <div class="enchant-controls">
-        <button type="button" class="enchant-btn sub-pt-btn" data-type="power">-</button>
-        <span class="enchant-pts" id="pts-power">0</span>
-        <button type="button" class="enchant-btn add-pt-btn" data-type="power">+</button>
-      </div>
-    </div>
+        <div class="points-display">
+          Available Points: <span id="available-points">0</span>
+        </div>
 
-    <!-- Speed -->
-    <div class="enchant-row">
-      <div class="enchant-info">
-        <span class="enchant-name">Speed</span>
-        <span class="enchant-desc">+20% speed / pt</span>
-      </div>
-      <div class="enchant-controls">
-        <button type="button" class="enchant-btn sub-pt-btn" data-type="speed">-</button>
-        <span class="enchant-pts" id="pts-speed">0</span>
-        <button type="button" class="enchant-btn add-pt-btn" data-type="speed">+</button>
-      </div>
-    </div>
-
-    <!-- Endurance -->
-    <div class="enchant-row">
-      <div class="enchant-info">
-        <span class="enchant-name">Endurance</span>
-        <span class="enchant-desc">+30% HP / pt</span>
-      </div>
-      <div class="enchant-controls">
-        <button type="button" class="enchant-btn sub-pt-btn" data-type="endurance">-</button>
-        <span class="enchant-pts" id="pts-endurance">0</span>
-        <button type="button" class="enchant-btn add-pt-btn" data-type="endurance">+</button>
-      </div>
-    </div>
-
-    <!-- Support -->
-    <div class="enchant-row">
-      <div class="enchant-info">
-        <span class="enchant-name">Support</span>
-        <span class="enchant-desc">-1s buff spawn cd / pt</span>
-      </div>
-      <div class="enchant-controls">
-        <button type="button" class="enchant-btn sub-pt-btn" data-type="support">-</button>
-        <span class="enchant-pts" id="pts-support">0</span>
-        <button type="button" class="enchant-btn add-pt-btn" data-type="support">+</button>
-      </div>
-    </div>
-  </div>
-
-    <button id="enchantBackBtn" type="button" class="settings-btn exit-btn">Back</button>
-</div>
-
-
+        <div class="enchantment-list">
+          <!-- Power -->
+          <div class="enchant-row">
+            <div class="enchant-info">
+              <span class="enchant-name">Power</span>
+              <span class="enchant-desc">+25% damage / pt</span>
+            </div>
+            <div class="enchant-controls">
+              <button
+                type="button"
+                class="enchant-btn sub-pt-btn"
+                data-type="power"
+              >
+                -
+              </button>
+              <span class="enchant-pts" id="pts-power">0</span>
+              <button
+                type="button"
+                class="enchant-btn add-pt-btn"
+                data-type="power"
+              >
+                +
+              </button>
+            </div>
           </div>
+
+          <!-- Speed -->
+          <div class="enchant-row">
+            <div class="enchant-info">
+              <span class="enchant-name">Speed</span>
+              <span class="enchant-desc">+20% speed / pt</span>
+            </div>
+            <div class="enchant-controls">
+              <button
+                type="button"
+                class="enchant-btn sub-pt-btn"
+                data-type="speed"
+              >
+                -
+              </button>
+              <span class="enchant-pts" id="pts-speed">0</span>
+              <button
+                type="button"
+                class="enchant-btn add-pt-btn"
+                data-type="speed"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Endurance -->
+          <div class="enchant-row">
+            <div class="enchant-info">
+              <span class="enchant-name">Endurance</span>
+              <span class="enchant-desc">+30% HP / pt</span>
+            </div>
+            <div class="enchant-controls">
+              <button
+                type="button"
+                class="enchant-btn sub-pt-btn"
+                data-type="endurance"
+              >
+                -
+              </button>
+              <span class="enchant-pts" id="pts-endurance">0</span>
+              <button
+                type="button"
+                class="enchant-btn add-pt-btn"
+                data-type="endurance"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Support -->
+          <div class="enchant-row">
+            <div class="enchant-info">
+              <span class="enchant-name">Support</span>
+              <span class="enchant-desc">-1s buff spawn cd / pt</span>
+            </div>
+            <div class="enchant-controls">
+              <button
+                type="button"
+                class="enchant-btn sub-pt-btn"
+                data-type="support"
+              >
+                -
+              </button>
+              <span class="enchant-pts" id="pts-support">0</span>
+              <button
+                type="button"
+                class="enchant-btn add-pt-btn"
+                data-type="support"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button id="enchantBackBtn" type="button" class="settings-btn exit-btn">
+          Back
+        </button>
+      </div>
+    </div>
     <script type="module" src="/src/ui_html/UI-Controller.ts"></script>
     <script async type="module" src="/src/main.ts"></script>
-    
-</body>
+  </body>
 </html>
