@@ -4,9 +4,11 @@
   "platforms": ["android", "iOS"],
   "windows": ["main"],
   "permissions": [
+    "fs:default",
     "fs:allow-cache-read",
     "fs:allow-cache-write",
     "fs:allow-remove",
+    "upload:default",
     "android-installer:allow-can-install",
     "android-installer:default",
     "android-installer:allow-request-install-permission"

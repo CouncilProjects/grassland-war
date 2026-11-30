@@ -1,6 +1,6 @@
 import { Game } from "phaser";
 import StartGame from "./game/main";
-
+import { handleUpdate } from "./updater";
 export let game: Game;
 let updateModalShown = false;
 
@@ -9,14 +9,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   game = StartGame("game-container");
 
-  import("./updater").then((module) => {
-    module.handleUpdate((progress) => {
-      if (!updateModalShown) {
-        updateModalShown = true;
-        let elem = document.getElementById("update-toast") as HTMLDivElement;
-        elem.classList.remove("hidden");
-      }
-    });
+  handleUpdate((progress) => {
+    if (!updateModalShown) {
+      updateModalShown = true;
+      let elem = document.getElementById("update-toast") as HTMLDivElement;
+      elem.classList.remove("hidden");
+    }
   });
 });
 
