@@ -75,7 +75,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
       this.#attackManager.cancelAttack();
       this.#dead = true;
       markAchivment("killedReaper");
-      this.scene.sound.play(ASSET_KEYS.REAPER_DEATH_SOUND);
+      try {
+        this.scene.sound.play(ASSET_KEYS.REAPER_DEATH_SOUND);
+      } catch (e) {
+        // Sound play failed safely
+      }
       this.destroy();
     });
 
@@ -185,7 +189,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
 
     if (this.#attackManager.attackArea.enable) {
       //this.#attackManager.hideSprite();
-      this.scene.sound.play(ASSET_KEYS.REAPER_ATTACK_SOUND);
+      try {
+        this.scene.sound.play(ASSET_KEYS.REAPER_ATTACK_SOUND);
+      } catch (e) {
+        // Sound play failed safely
+      }
       this.#attackManager.disableBody(3000);
       this.#rage++;
       console.log(this.#attackManager.attackSprite.anims.isPlaying);

@@ -165,7 +165,11 @@ export class Player
 
   private applyAttack() {
     //this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.directionalMovementComponent.oriantation });
-    this.scene.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
+    try {
+      this.scene.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
+    } catch (e) {
+      // Sound play failed safely
+    }
 
     this.attackManager.stopAtFrame(
       FIRE_ORIENTED[this.directionalMovementComponent.oriantation].animation,
@@ -192,7 +196,11 @@ export class Player
 
   applyDamage(damage: number, onDeath?: () => void): void {
     this.healthComponent.current -= damage;
-    this.scene.sound.play(ASSET_KEYS.PLAYER_HURT_SOUND);
+    try {
+      this.scene.sound.play(ASSET_KEYS.PLAYER_HURT_SOUND);
+    } catch (e) {
+      // Sound play failed safely
+    }
     if (onDeath) {
       this.onDeathCallback = onDeath;
     }

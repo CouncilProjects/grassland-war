@@ -46,11 +46,15 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     this.healthComponent.addCallback(0.98, true, () => {
       this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
-        volume:
-          UINav.settingsMenu.currentSettings.masterVolume *
-          UINav.settingsMenu.currentSettings.sfxVolume,
-      });
+      try {
+        this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
+      } catch (e) {
+        // Sound play failed safely
+      }
       this.once("animationcomplete", () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.SUMMON_MINNION, {
@@ -61,11 +65,15 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     this.healthComponent.addCallback(0.75, true, () => {
       this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
-        volume:
-          UINav.settingsMenu.currentSettings.masterVolume *
-          UINav.settingsMenu.currentSettings.sfxVolume,
-      });
+      try {
+        this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
+      } catch (e) {
+        // Sound play failed safely
+      }
       this.once("animationcomplete", () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.SUMMON_MINNION, {
@@ -76,11 +84,15 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     this.healthComponent.addCallback(0.5, true, () => {
       this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
-        volume:
-          UINav.settingsMenu.currentSettings.masterVolume *
-          UINav.settingsMenu.currentSettings.sfxVolume,
-      });
+      try {
+        this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
+      } catch (e) {
+        // Sound play failed safely
+      }
       this.once("animationcomplete", () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.SUMMON_FROM_LOCATION, null);
@@ -90,11 +102,15 @@ export class BossGate extends Phaser.Physics.Arcade.Sprite implements Hittable {
 
     this.healthComponent.addCallback(0.25, true, () => {
       this.play(ANIMATION_KEYS.BOSS);
-      this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
-        volume:
-          UINav.settingsMenu.currentSettings.masterVolume *
-          UINav.settingsMenu.currentSettings.sfxVolume,
-      });
+      try {
+        this.scene.sound.play(ASSET_KEYS.BOSS_HURT_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
+      } catch (e) {
+        // Sound play failed safely
+      }
       this.once("animationcomplete", () => {
         this.setFrame(0);
         this.events.emit(BOSS_EVENTS.TELEPORT_PLAYER, null);
