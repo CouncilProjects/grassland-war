@@ -9,10 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   game = StartGame("game-container");
 
-  let elem = document.getElementById("update-toast") as HTMLDivElement;
-  elem.classList.remove("hidden");
-
-  /*
   import("./updater").then((module) => {
     module.handleUpdate((progress) => {
       if (!updateModalShown) {
@@ -22,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
-  */
 });
 
 export const getGame = () => {
