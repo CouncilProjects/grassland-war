@@ -2,14 +2,12 @@ import { Game } from "phaser";
 import { MainMenu } from "./MainMenu.ts";
 import { SettingsMenu } from "./SettingsMenu";
 import { HighScoreScreen } from "./HighScoreScreen.ts";
-import { DOMTimerLabel } from './DOMTimerLabel.ts'
+import { DOMTimerLabel } from "./DOMTimerLabel.ts";
 import { AchievementsMenu } from "./AchievementsMenu.ts";
 import { EnchantmentMenu } from "./EnchantmentMenu.ts";
 import { ASSET_KEYS } from "../game/scenes/asset_mappings/asset_maps.ts";
 export let game: Game;
-export let activeMusic;
-
-
+export let activeMusic: any;
 
 class UINavigator {
   mainMenu: MainMenu;
@@ -19,17 +17,36 @@ class UINavigator {
   achiveMenu: AchievementsMenu;
   progressionMenu: EnchantmentMenu;
 
-
   constructor() {
     console.log("construction");
-    this.mainMenu = new MainMenu(this.goToSettingsMenu, this.goToAchivmentMenu, (g) => { game = g; this.playMusic(); }, (m) => { activeMusic = m; });
+
+    this.mainMenu = new MainMenu(
+      this.goToSettingsMenu,
+      this.goToAchivmentMenu,
+      (g) => {
+        game = g;
+        this.playMusic();
+      },
+      (m) => {
+        activeMusic = m;
+      },
+    );
+
+    // Listen for global game ready event to set game reference cleanly without circular imports
+    window.addEventListener("phaserAssetsFullyLoaded", ((e: CustomEvent) => {
+      if (e.detail && e.detail.game) {
+        this.mainMenu.setGame(e.detail.game);
+      }
+    }) as EventListener);
 
     this.settingsMenu = new SettingsMenu(this.goToMainMenu);
     this.highscoreScreen = new HighScoreScreen(this.goToMainMenu);
-    this.progressionMenu = new EnchantmentMenu(this.goToAchivmentMenu);
+    this.progressionMenu = new EnchantmentMenu(this.goToProgressionMenu);
     this.timerLabel = new DOMTimerLabel("game-timer");
-    this.achiveMenu = new AchievementsMenu(this.goToMainMenu, this.goToProgressionMenu);
-
+    this.achiveMenu = new AchievementsMenu(
+      this.goToMainMenu,
+      this.goToProgressionMenu,
+    );
 
     this.goToMainMenu();
   }
@@ -40,7 +57,7 @@ class UINavigator {
     this.achiveMenu.hide();
     this.progressionMenu.hide();
     this.mainMenu.showUImenu();
-  }
+  };
 
   goToProgressionMenu = () => {
     this.mainMenu.hideUiMenu();
@@ -48,7 +65,7 @@ class UINavigator {
     this.settingsMenu.hide();
     this.achiveMenu.hide();
     this.progressionMenu.show();
-  }
+  };
 
   goToSettingsMenu = () => {
     this.mainMenu.hideUiMenu();
@@ -56,8 +73,7 @@ class UINavigator {
     this.achiveMenu.hide();
     this.progressionMenu.hide();
     this.settingsMenu.show();
-  }
-
+  };
 
   goToAchivmentMenu = () => {
     this.mainMenu.hideUiMenu();
@@ -65,35 +81,33 @@ class UINavigator {
     this.timerLabel.hide();
     this.progressionMenu.hide();
     this.achiveMenu.show();
-  }
+  };
+
+  informUpdate = () => {
+    let update = document.getElementById("update-toast");
+    update?.classList.remove("hidden");
+  };
 
   playMusic() {
+    if (!game || !game.sound || !game.cache.audio.exists(ASSET_KEYS.MENU_MUSIC))
+      return;
 
-    activeMusic = game.sound.add(ASSET_KEYS.MENU_MUSIC, { loop: true, volume: this.settingsMenu.currentSettings.masterVolume * this.settingsMenu.currentSettings.bgmVolume });
+    // Check if web audio context needs unlocking/resuming
+    if (game.sound.context && game.sound.context.state === "suspended") {
+      game.sound.context.resume();
+    }
+
+    activeMusic = game.sound.add(ASSET_KEYS.MENU_MUSIC, {
+      loop: true,
+      volume:
+        this.settingsMenu.currentSettings.masterVolume *
+        this.settingsMenu.currentSettings.bgmVolume,
+    });
     activeMusic.play();
   }
 }
 
 export const UINav = new UINavigator();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 const CHANCE_BAG_KEY = "phaser-chance-bag";
 const CHANCE_BAG_SIZE = 10;
@@ -112,7 +126,10 @@ function makeChanceBag(): boolean[] {
     localStorage.setItem("Phaser-firstTime-flag", false);
     return [false, false, true]; // make sure a first time player experiences reaper in the 3rd try.
   }
-  const bag = Array.from({ length: CHANCE_BAG_SIZE }, (_, i) => i < CHANCE_TRUE_COUNT);
+  const bag = Array.from(
+    { length: CHANCE_BAG_SIZE },
+    (_, i) => i < CHANCE_TRUE_COUNT,
+  );
   return shuffleBag(bag);
 }
 
@@ -144,7 +161,7 @@ export function getChance(): boolean {
   const result = bag.splice(index, 1)[0];
 
   //INFO: remake the bag, whenever its empty or the reaper token has been expended previously
-  // this, will make sure there is atleast 1 run between reaper appearances. 
+  // this, will make sure there is atleast 1 run between reaper appearances.
 
   if ((result == false && !bag.some((bool) => bool)) || bag.length === 0) {
     bag = makeChanceBag();
@@ -156,8 +173,5 @@ export function getChance(): boolean {
 
 export const ACHIVMENTS_KEY = "phaser-achivments";
 
-export type AchivementKey = "beatEasy" | "beatMedium" | "beatHard" | "killedReaper";
-
-
-
-
+export type AchivementKey =
+  "beatEasy" | "beatMedium" | "beatHard" | "killedReaper";

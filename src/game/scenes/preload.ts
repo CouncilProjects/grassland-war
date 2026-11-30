@@ -28,8 +28,12 @@ export class PreloadScene extends Scene {
       );
     });
 
-    this.load.on('complete', () => {
-      window.dispatchEvent(new CustomEvent("phaserAssetsFullyLoaded"));
+    this.load.on("complete", () => {
+      window.dispatchEvent(
+        new CustomEvent("phaserAssetsFullyLoaded", {
+          detail: { game: this.game },
+        }),
+      );
     });
 
     ASSETS.forEach((asset) => {

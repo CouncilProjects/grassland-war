@@ -1,23 +1,20 @@
 import { Game } from "phaser";
 import StartGame from "./game/main";
 import { handleUpdate } from "./updater";
-export let game: Game;
+import "./ui_html/UI-Controller";
+
 let updateModalShown = false;
 
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("hi");
+  console.log("domcontentloaded");
 
-  game = StartGame("game-container");
+  const game = StartGame("game-container");
 
   handleUpdate((progress) => {
     if (!updateModalShown) {
       updateModalShown = true;
       let elem = document.getElementById("update-toast") as HTMLDivElement;
-      elem.classList.remove("hidden");
+      if (elem) elem.classList.remove("hidden");
     }
-  });
+  }).catch((err) => console.error("Update check failed:", err));
 });
-
-export const getGame = () => {
-  return game;
-};
