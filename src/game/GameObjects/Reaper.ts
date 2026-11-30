@@ -1,19 +1,18 @@
 import * as Phaser from "phaser";
 import { AttackManager } from "../components/attack-manager";
-import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
+import {
+  DirectionalMovement,
+  EntityState,
+} from "../components/directional-animated-movement";
 import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
+import { CONFIG } from "../config";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { REAPER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
 import { hasLava, Hittable } from "../utils/Interfaces";
 import { markAchivment } from "../utils/utils";
-import { CONFIG } from "../config";
-
-
-
 
 export class Reaper extends Phaser.GameObjects.Container implements Hittable {
-
   #bodySprite: Phaser.GameObjects.Sprite;
 
   declare body: Phaser.Physics.Arcade.Body;
@@ -41,51 +40,73 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
     return this._lastAttackID;
   }
 
-
   #rage: number;
 
-  #dead: boolean
-
+  #dead: boolean;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
-    this.#bodySprite = new Phaser.GameObjects.Sprite(scene, 0, 0, ASSET_KEYS.REAPER_MOVE_SHEET);
-    this.#directionalMovementComponent = new DirectionalMovement(this.#bodySprite, REAPER_ORIENTED);
-    this.#healthBar = new EntityHealth(scene, -12, -24, { width: 24, color: 0x8f466a, max: CONFIG.REAPER_HEALTH, text: 'reaper' });
-    this.#regenSprite = new Phaser.GameObjects.Sprite(scene, 0, 0, ASSET_KEYS.REAPER_REGEN);
+    this.#bodySprite = new Phaser.GameObjects.Sprite(
+      scene,
+      0,
+      0,
+      ASSET_KEYS.REAPER_MOVE_SHEET,
+    );
+    this.#directionalMovementComponent = new DirectionalMovement(
+      this.#bodySprite,
+      REAPER_ORIENTED,
+    );
+    this.#healthBar = new EntityHealth(scene, -12, -24, {
+      width: 24,
+      color: 0x8f466a,
+      max: CONFIG.REAPER_HEALTH,
+      text: "reaper",
+    });
+    this.#regenSprite = new Phaser.GameObjects.Sprite(
+      scene,
+      0,
+      0,
+      ASSET_KEYS.REAPER_REGEN,
+    );
     this.#regenSprite.visible = false;
     this.#regenarating = false;
     this.#dead = false;
     this.#healthBar.on(HealthEventKeys.DEATH, () => {
       this.#attackManager.cancelAttack();
-      this.#dead = true
+      this.#dead = true;
       markAchivment("killedReaper");
       this.scene.sound.play(ASSET_KEYS.REAPER_DEATH_SOUND);
       this.destroy();
+    });
 
-    })
-
-    this.#healthBar.addCallback(0.5, true, () => {
-      this.#attackManager.cancelAttack();
-      this.state = EntityState.WALK;
-      this.enterRegeneration();
-      if (this.#rage > 5) {
-        this.#rage -= 2;
-      } else {
-        this.#rage -= 1;
-      }
-      this.#healthBar.setBarColor(0xff0000);
-    }, () => {
-      this.#healthBar.setBarColor(0x8f466a)
-    })
+    this.#healthBar.addCallback(
+      0.5,
+      true,
+      () => {
+        this.#attackManager.cancelAttack();
+        this.state = EntityState.WALK;
+        this.enterRegeneration();
+        if (this.#rage > 5) {
+          this.#rage -= 2;
+        } else {
+          this.#rage -= 1;
+        }
+        this.#healthBar.setBarColor(0xff0000);
+      },
+      () => {
+        this.#healthBar.setBarColor(0x8f466a);
+      },
+    );
 
     this.#attackManager = new AttackManager(scene, ASSET_KEYS.REAPER_ATTACK);
     this.#rage = 0;
 
-
-
-    this.add([this.#bodySprite, this.#regenSprite, this.#healthBar.bar, this.#healthBar.name]);
-
+    this.add([
+      this.#bodySprite,
+      this.#regenSprite,
+      this.#healthBar.bar,
+      this.#healthBar.name,
+    ]);
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -93,11 +114,10 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
     this.body.setSize(24, 24);
     this.body.setOffset(-12);
 
-
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.once(Phaser.GameObjects.Events.DESTROY, () => {
       this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update);
-    })
+    });
   }
 
   public get attackManager() {
@@ -117,7 +137,10 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
   }
 
   collidedWithPlayer() {
-    if (this.state != EntityState.ATTACK && this.#attackManager.attackAvailable) {
+    if (
+      this.state != EntityState.ATTACK &&
+      this.#attackManager.attackAvailable
+    ) {
       this.state = EntityState.ATTACK;
 
       this.freezeToAnimationStart();
@@ -129,7 +152,7 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
           autoApplyAfter: {
             delay: Math.max(250, 2000 - 250 * this.#rage),
             animation: ANIMATION_KEYS.REAPER.ATTACK,
-            enabeCollisionAtFrame: 3
+            enabeCollisionAtFrame: 3,
           },
           sourceW: 24,
           sourceH: 24,
@@ -138,10 +161,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
           telegraph: {
             color: 0x6f07f5,
             timer: {
-              timercolor: 0xff0000
-            }
+              timercolor: 0xff0000,
+            },
           },
-        });
+        },
+      );
     }
   }
 
@@ -150,17 +174,14 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
     const currentIndex = parseInt(this.#bodySprite.frame.name, 10) || 0;
     const nearestMultipleOf4 = Math.floor(currentIndex / 4) * 4;
     this.#bodySprite.setFrame(nearestMultipleOf4);
-
   }
 
   lastRegen = 0;
-
 
   update(time: number, delta: number) {
     if (this.#dead) return;
     console.log("reaper not dead");
     this.#attackManager.timePassed(delta);
-
 
     if (this.#attackManager.attackArea.enable) {
       //this.#attackManager.hideSprite();
@@ -184,7 +205,9 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
       }
 
       // regeneration interupted
-      if (Phaser.Math.Distance.BetweenPointsSquared(this.#target, this) < 10000) {
+      if (
+        Phaser.Math.Distance.BetweenPointsSquared(this.#target, this) < 10000
+      ) {
         if (this.#rage < 4) {
           this.#rage += 2;
         }
@@ -202,14 +225,22 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
 
     if (this.state != EntityState.ATTACK) {
       if (this.#target != undefined) {
-        this.scene.physics.moveToObject(this, this.#target, CONFIG.REAPER_SPEED);
+        this.scene.physics.moveToObject(
+          this,
+          this.#target,
+          CONFIG.REAPER_SPEED,
+        );
       } else {
         this.scene.physics.moveTo(this, 500, 500);
       }
     } else {
       this.body.stop();
     }
-    this.#directionalMovementComponent.performUpdate(this.body.velocity, EntityState.WALK, this.state == EntityState.ATTACK);
+    this.#directionalMovementComponent.performUpdate(
+      this.body.velocity,
+      EntityState.WALK,
+      this.state == EntityState.ATTACK,
+    );
   }
 
   private enterRegeneration() {
@@ -218,11 +249,14 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
       return;
     }
 
-    let lavaPoints = this.scene.getLavaPoints(); //assue scene implements HasLava 
+    let lavaPoints = this.scene.getLavaPoints(); //assue scene implements HasLava
 
     if (lavaPoints.length == 0) return;
     let min = lavaPoints[0];
-    let minDist = Phaser.Math.Distance.BetweenPointsSquared(this.#target, lavaPoints[0]);
+    let minDist = Phaser.Math.Distance.BetweenPointsSquared(
+      this.#target,
+      lavaPoints[0],
+    );
 
     for (let lava of lavaPoints) {
       let candidate = Phaser.Math.Distance.BetweenPointsSquared(this, lava);

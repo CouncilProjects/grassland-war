@@ -1,30 +1,24 @@
 import * as Phaser from "phaser";
 import { GLOBAL_EVENTS, globalEvent } from "../../events/globalEvents";
-import { PlayerEventPayloads } from "../../events/playerEvents";
-import { REGISTRY_KEYS } from "../../events/registry";
+import { PLAYER_EVENTS, PlayerEventPayloads } from "../../events/playerEvents";
+import { REGISTRY_KEYS, setRegistry } from "../../events/registry";
 import { TypedEventEmitter } from "../../events/typedEmmiter";
-import { UINav } from "../../ui_html/UI-Controller";
+import { FIRE_ORIENTED, Orientation, PLAYER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
+import { EnviromentAffectable } from "../utils/Interfaces";
+import { orientationToVec, vecToOrientation } from "../utils/utils";
+import { CONFIG } from "../config";
+import { DirectionalMovement, EntityState } from "../components/directional-animated-movement";
 import { AttackManager } from "../components/attack-manager";
-import {
-  DirectionalMovement,
-  EntityState,
-} from "../components/directional-animated-movement";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { EntityHealth, HealthEventKeys } from "../components/EntityHealth";
 import { InputManager } from "../components/InputManager";
-import { CONFIG } from "../config";
-import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
-import {
-  FIRE_ORIENTED,
-  PLAYER_ORIENTED,
-} from "../scenes/asset_mappings/oriantation_ani_map";
-import { EnviromentAffectable } from "../utils/Interfaces";
+import { UINav } from "../../ui_html/UI-Controller";
 const startHp = 10;
 const startSpeed = 50;
 
-export class Player
-  extends Phaser.Physics.Arcade.Sprite
-  implements EnviromentAffectable
-{
+
+
+export class Player extends Phaser.Physics.Arcade.Sprite implements EnviromentAffectable {
   private speed: number;
   private currentFrameSpeed: number;
 
@@ -50,32 +44,25 @@ export class Player
   constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
     super(scene, x, y, texture);
     let enchantments = UINav.progressionMenu.getAllocatedPoints();
-    this.speed =
-      CONFIG.PLAYER_SPEED + enchantments.speed * CONFIG.ENCHANT_SPEED;
+    this.speed = CONFIG.PLAYER_SPEED + enchantments.speed * CONFIG.ENCHANT_SPEED;
     this.state = EntityState.IDLE;
     this.depth = CONFIG.DEPTH_PLAYER;
 
-    this.directionalMovementComponent = new DirectionalMovement(
-      this,
-      PLAYER_ORIENTED,
-    );
+    this.directionalMovementComponent = new DirectionalMovement(this, PLAYER_ORIENTED);
     let descktop = scene.sys.game.device.os.desktop;
 
     this.inputSource = new InputManager(scene, descktop);
 
     this.attackManager = new AttackManager(scene, ASSET_KEYS.ATTACK_SHEET);
-    this.healthComponent = new EntityHealth(scene, 0, 0, {
-      registryUpdateFor: REGISTRY_KEYS.PLAYER_HP,
-      max:
-        CONFIG.PLAYER_HEALTH + enchantments.endurance * CONFIG.ENCHANT_ENDURE,
-    });
+    this.healthComponent = new EntityHealth(scene, 0, 0, { registryUpdateFor: REGISTRY_KEYS.PLAYER_HP, max: CONFIG.PLAYER_HEALTH + enchantments.endurance * CONFIG.ENCHANT_ENDURE });
 
     this.healthComponent.on(HealthEventKeys.DEATH, () => {
       if (this.onDeathCallback) {
         this.onDeathCallback();
       }
       globalEvent.emit(GLOBAL_EVENTS.PLAYER_DEATH, null);
-    });
+    })
+
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -86,19 +73,32 @@ export class Player
     this.setCollideWorldBounds(true);
     this.body?.setSize(16, 16);
 
-    //NOTE: 2026-09-24 : while set size does by default (unless the 3rd param is false) a centering via x = frameWidth-width/2
+    //NOTE: 2026-09-24 : while set size does by default (unless the 3rd param is false) a centering via x = frameWidth-width/2 
     // using setOffset overrides it, so both x and y have to se set again.
     this.body?.setOffset(4, 8);
 
     this.scene = scene;
 
+
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.once(Phaser.GameObjects.Events.DESTROY, () => {
       this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     });
+
   }
 
   public get attackManage() {
+    return this.attackManager;
+  }
+
+  update(time: number, delta: number) {
+
+    if (this.state != EntityState.ATTACK) {
+      let movement = this.inputSource.getInputMovement();
+
+      if (movement.x == 0 && movement.y == 0) {
+        this.state = EntityState.IDLE;
+      } else {
     return this.attackManager;
   }
 
@@ -209,43 +209,6 @@ export class Player
         this.currentFrameSpeed,
       );
     } else {
-      this.currentFrameSpeed += speedDelta;
-    }
-  }
-
-  affectHealth(
-    healthDelta: number,
-    specialApplication?: (health: number) => number,
-  ): void {
-    if (specialApplication) {
-      this.healthComponent.current = Math.min(
-        this.healthComponent.max,
-        specialApplication(this.healthComponent.current),
-      );
-    } else {
-      this.healthComponent.current = Math.max(
-        this.healthComponent.current + healthDelta,
-        this.healthComponent.max,
-      );
-    }
-  }
-
-  affectBaseSpeed(
-    speedDelta: number,
-    time: number,
-    specialApplication: (originalSpeed: number) => number,
-  ): void {
-    let original = this.speed;
-    let difference = 0;
-    if (specialApplication) {
-      difference = specialApplication(this.speed) - original;
-      this.speed += difference;
-    } else {
-      this.speed += speedDelta;
-    }
-    this.scene.time.delayedCall(time, () => {
-      this.speed -= difference;
-    });
   }
 
   teleport(x: number, y: number): void {
