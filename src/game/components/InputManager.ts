@@ -208,13 +208,13 @@ export class InputManager {
         this,
       );
 
+      this.scene.scale.on(Scale.Events.RESIZE, this.resizeAttackButton, this);
+      this.resizeAttackButton();
+
       this.attackButton.setInteractive(
         new Geom.Circle(0, 0, 25),
         Geom.Circle.Contains,
-      ); //a container does not have an area by default.
-
-      this.scene.scale.on(Scale.Events.RESIZE, this.resizeAttackButton, this);
-      this.resizeAttackButton();
+      );
 
       // @ts-ignore
       this.attackButton.on(
@@ -272,7 +272,6 @@ export class InputManager {
     const y = (settings.attackButtonY / 100) * this.scene.scale.height;
     this.attackButton.setPosition(x, y);
 
-    // Also update the size if needed
     const circle = this.attackButton.getAt(0) as GameObjects.Arc;
     circle.setRadius(settings.attackButtonSize);
 
