@@ -247,7 +247,15 @@ export class SettingsMenu {
   loadSettins() {
     let local = localStorage.getItem("phaser-game-settings");
     if (local != null) {
-      this.currentSettings = JSON.parse(local) as GameSettings;
+      try {
+        const parsed = JSON.parse(local);
+        this.currentSettings = {
+          ...this.currentSettings,
+          ...parsed,
+        };
+      } catch (e) {
+        // fallback
+      }
     }
 
     this.dirtyCopy = { ...this.currentSettings };
