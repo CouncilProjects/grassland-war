@@ -1,13 +1,15 @@
-
-import * as Phaser from 'phaser';
-import { TypedEventEmitter } from '../../events/typedEmmiter';
-import { RegKey, setRegistry } from '../../events/registry';
-import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps';
-
+import * as Phaser from "phaser";
+import { TypedEventEmitter } from "../../events/typedEmmiter";
+import { RegKey, setRegistry } from "../../events/registry";
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 
 type entityHpComponentConf = {
-  max?: number, color?: number, width?: number, registryUpdateFor?: RegKey, text?: string
-}
+  max?: number;
+  color?: number;
+  width?: number;
+  registryUpdateFor?: RegKey;
+  text?: string;
+};
 
 const DEFAULT_HP_CONFIG = {
   max: 10,
@@ -16,21 +18,20 @@ const DEFAULT_HP_CONFIG = {
 } as const;
 
 export const HealthEventKeys = {
-  DEATH: 'death-event'
+  DEATH: "death-event",
 } as const;
 
 type EntityHealthEvents = {
-  [HealthEventKeys.DEATH]: null
+  [HealthEventKeys.DEATH]: null;
 };
 
-
 type thresholdCallback = {
-  target: number,
-  isPercent: boolean,
-  callback: () => void,
-  upWardCallback?: () => void,
-  fired: boolean
-}
+  target: number;
+  isPercent: boolean;
+  callback: () => void;
+  upWardCallback?: () => void;
+  fired: boolean;
+};
 
 export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
   private graphics: Phaser.GameObjects.Graphics;
@@ -44,7 +45,10 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
   public set max(value: number) {
     this._max = value;
     if (this.registryUpdateKey) {
-      setRegistry(this.scene, this.registryUpdateKey, { hp: this._current, max: this._max });
+      setRegistry(this.scene, this.registryUpdateKey, {
+        hp: this._current,
+        max: this._max,
+      });
     }
 
     this.setUp();
@@ -55,9 +59,12 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
   }
   public set current(value: number) {
     let prev = this._current;
-    this._current = Math.max(0, value);
+    this._current = Math.min(this._max, Math.max(0, value));
     if (this.registryUpdateKey) {
-      setRegistry(this.scene, this.registryUpdateKey, { hp: this._current, max: this._max });
+      setRegistry(this.scene, this.registryUpdateKey, {
+        hp: this._current,
+        max: this._max,
+      });
     }
     this.checkCallbacks(prev, this._current);
     if (this._current == 0) {
@@ -75,12 +82,14 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
 
   private registryUpdateKey?: RegKey;
 
+  private activeHealthColor: number;
 
-
-
-  private activeHealthColor: number
-
-  constructor(scene: Phaser.Scene, x: number, y: number, conf: entityHpComponentConf) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    conf: entityHpComponentConf,
+  ) {
     super();
 
     const config = { ...DEFAULT_HP_CONFIG, ...conf };
@@ -94,7 +103,14 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
     let barCenter = x + config.width / 2;
 
     if (config.text) {
-      this.text = new Phaser.GameObjects.BitmapText(scene, Math.round(barCenter), Math.round(y - 10), ASSET_KEYS.BITMAPFONT, config.text, 8).setOrigin(0.5, 0);
+      this.text = new Phaser.GameObjects.BitmapText(
+        scene,
+        Math.round(barCenter),
+        Math.round(y - 10),
+        ASSET_KEYS.BITMAPFONT,
+        config.text,
+        8,
+      ).setOrigin(0.5, 0);
     }
 
     this.graphics = new Phaser.GameObjects.Graphics(scene);
@@ -104,7 +120,10 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
     this.registryUpdateKey = config.registryUpdateFor;
 
     if (this.registryUpdateKey) {
-      setRegistry(scene, this.registryUpdateKey, { hp: this._current, max: this._max });
+      setRegistry(scene, this.registryUpdateKey, {
+        hp: this._current,
+        max: this._max,
+      });
     }
 
     this.x = x;
@@ -129,7 +148,12 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
     this.graphics.fillRect(this.x, this.y, this.width, 10);
 
     this.graphics.fillStyle(this.activeHealthColor, 0.5);
-    this.graphics.fillRect(this.x, this.y, (this.current / this.max) * this.width, 10);
+    this.graphics.fillRect(
+      this.x,
+      this.y,
+      (this.current / this.max) * this.width,
+      10,
+    );
   }
 
   public setBarColor(color: number) {
@@ -150,8 +174,19 @@ export class EntityHealth extends TypedEventEmitter<EntityHealthEvents> {
     }
   }
 
-  public addCallback(target: number, isPercent: boolean, callback: () => void, upwardCallback?: () => void) {
+  public addCallback(
+    target: number,
+    isPercent: boolean,
+    callback: () => void,
+    upwardCallback?: () => void,
+  ) {
     const actualValue = isPercent ? this._max * target : target;
-    this.callbacks.push({ target, isPercent, callback, fired: actualValue >= this._current, upWardCallback: upwardCallback });
+    this.callbacks.push({
+      target,
+      isPercent,
+      callback,
+      fired: actualValue >= this._current,
+      upWardCallback: upwardCallback,
+    });
   }
 }
