@@ -41,7 +41,7 @@ class UINavigator {
 
     this.settingsMenu = new SettingsMenu(this.goToMainMenu);
     this.highscoreScreen = new HighScoreScreen(this.goToMainMenu);
-    this.progressionMenu = new EnchantmentMenu(this.goToProgressionMenu);
+    this.progressionMenu = new EnchantmentMenu(this.goToAchivmentMenu);
     this.timerLabel = new DOMTimerLabel("game-timer");
     this.achiveMenu = new AchievementsMenu(
       this.goToMainMenu,
