@@ -513,20 +513,45 @@ progress::-moz-progress-bar {
 }
 
 .highscore-row,
-#AchivementMenu p {
-  padding: 10px 14px;
-  border-radius: var(--border-radius);
-  margin: 8px 0;
-  font-size: 0.9rem;
+.achievement-card {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid transparent;
+  flex-direction: column;
+  border-radius: var(--border-radius);
+  padding: 10px;
+  gap: 4px;
+  margin: 4px 0;
+  font-size: 0.9rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
-#AchivementMenu p {
-  justify-content: center;
-  text-align: center;
+.achievement-card.green-bg {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: #99ffb3;
+}
+
+.achievement-card.red-bg {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: #ff9999;
+}
+
+.achievement-card p {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.8rem;
+  color: inherit;
+  opacity: 0.9;
+}
+
+.achievement-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: inherit;
+  text-transform: capitalize;
 }
 
 .red-bg {
@@ -717,7 +742,38 @@ progress::-moz-progress-bar {
   margin-bottom: 12px;
 }
 
-.points-display span {
-  color: var(--text-main);
-  font-size: 1.1rem;
+#AchivementMenu {
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#AchivementMenu #enchantBtn {
+  min-height: 24px;
+  padding: 6px 12px;
+}
+
+#AchivementMenu .grid-2col-small {
+  max-height: 50dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+#AchivementMenu::-webkit-scrollbar,
+#AchivementMenu > .grid-2col-small::-webkit-scrollbar {
+  width: 6px;
+}
+
+#AchivementMenu::-webkit-scrollbar-track,
+#AchivementMenu > .grid-2col-small::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+#AchivementMenu::-webkit-scrollbar-thumb,
+#AchivementMenu > .grid-2col-small::-webkit-scrollbar-thumb {
+  background-color: var(--panel-border);
+  border-radius: 4px;
 }

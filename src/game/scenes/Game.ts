@@ -125,13 +125,18 @@ export class Game extends Scene implements HasLava {
       let npcs = (this.#npcGroup.getChildren() as Npc[]).filter(
         (npc) => npc.active,
       );
+      let hitCount = 0;
       for (let npc of npcs) {
         let dx = npc.x - payload.x;
         let dy = npc.y - payload.y;
         let distSq = dx * dx + dy * dy;
         if (distSq < 128 * 128) {
           npc.applyDamage(1);
+          hitCount++;
         }
+      }
+      if (hitCount >= 30) {
+        markAchivment("lightning30" as AchivementKey);
       }
     });
 
@@ -691,6 +696,9 @@ export class Game extends Scene implements HasLava {
       markAchivment(
         UINav.settingsMenu.currentSettings.difficulty as AchivementKey,
       );
+      if (this.#player.getHp() === 1) {
+        markAchivment("clutch1Hp");
+      }
       let prev = hasNewHighscore(this.#time.seconds);
 
       if (prev != null) {

@@ -1,35 +1,33 @@
-import * as Phaser from 'phaser';
+import * as Phaser from "phaser";
 import { type Orientation } from "../scenes/asset_mappings/oriantation_ani_map.ts";
-import { ASSET_KEYS } from '../scenes/asset_mappings/asset_maps.ts';
-import { AchivementKey, ACHIVMENTS_KEY, UINav } from '../../ui_html/UI-Controller.ts';
-
+import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps.ts";
+import {
+  AchivementKey,
+  ACHIVMENTS_KEY,
+  UINav,
+} from "../../ui_html/UI-Controller.ts";
 
 export function getTextConf(scene: Phaser.Scene) {
   let isDesk = scene.sys.game.device.os.desktop;
 
   return {
-    fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-    fontSize: !isDesk ? '12px' : '17px',
-    fontStyle: '700', // Bold weight
-    color: '#ffffff',
-    stroke: '#0f172a', // Dark slate outline for high contrast
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif",
+    fontSize: !isDesk ? "12px" : "17px",
+    fontStyle: "700", // Bold weight
+    color: "#ffffff",
+    stroke: "#0f172a", // Dark slate outline for high contrast
     strokeThickness: 5,
     shadow: {
       offsetX: 0,
       offsetY: 3,
-      color: 'rgba(0, 0, 0, 0.4)',
+      color: "rgba(0, 0, 0, 0.4)",
       blur: 4,
       stroke: false,
       fill: true,
     },
     padding: { x: 0, y: 0 }, // Prevents text/shadow clipping at edges
-
-  } as Phaser.Types.GameObjects.Text.TextStyle
-
-
+  } as Phaser.Types.GameObjects.Text.TextStyle;
 }
-
-
 
 const ORIENTATION_VECTORS: Record<Orientation, Phaser.Math.Vector2> = {
   TOP: new Phaser.Math.Vector2(0, -1),
@@ -52,32 +50,34 @@ export function orientationToVec(ori: Orientation): Phaser.Math.Vector2 {
   return ORIENTATION_VECTORS[ori];
 }
 
-export function vecToOrientation(vec: Phaser.Math.Vector2, defaultVal: Orientation): Orientation {
+export function vecToOrientation(
+  vec: Phaser.Math.Vector2,
+  defaultVal: Orientation,
+): Orientation {
   const x = vec.x;
   const y = vec.y;
 
-  if (x === 0 && y < 0) return 'TOP';
-  if (x === 0 && y > 0) return 'BOTTOM';
-  if (x < 0 && y === 0) return 'LEFT';
-  if (x > 0 && y === 0) return 'RIGHT';
+  if (x === 0 && y < 0) return "TOP";
+  if (x === 0 && y > 0) return "BOTTOM";
+  if (x < 0 && y === 0) return "LEFT";
+  if (x > 0 && y === 0) return "RIGHT";
 
-  if (x < 0 && y < 0) return 'TOP_LEFT';
-  if (x > 0 && y < 0) return 'TOP_RIGHT';
-  if (x < 0 && y > 0) return 'BOTTOM_LEFT';
-  if (x > 0 && y > 0) return 'BOTTOM_RIGHT';
+  if (x < 0 && y < 0) return "TOP_LEFT";
+  if (x > 0 && y < 0) return "TOP_RIGHT";
+  if (x < 0 && y > 0) return "BOTTOM_LEFT";
+  if (x > 0 && y > 0) return "BOTTOM_RIGHT";
 
   return defaultVal; // Default if vec is (0, 0)
 }
 
-
 type config = {
-  minx?: number,
-  maxx?: number,
-  miny?: number,
-  maxy?: number,
-  strict?: boolean,
-  always?: boolean
-}
+  minx?: number;
+  maxx?: number;
+  miny?: number;
+  maxy?: number;
+  strict?: boolean;
+  always?: boolean;
+};
 
 export function spawnWithoutOverlap(
   spawn: (x: number, y: number) => Phaser.Geom.Rectangle | void,
@@ -128,14 +128,19 @@ export function spawnWithoutOverlap(
   return spawnedList;
 }
 
-export function spawnWithParticle(scene: Phaser.Scene, x: number, y: number, delay: number, spawn: (x: number, y: number) => void) {
-
+export function spawnWithParticle(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  delay: number,
+  spawn: (x: number, y: number) => void,
+) {
   let img = scene.add.image(x, y, ASSET_KEYS.RED_PARTICLE);
 
   scene.time.delayedCall(delay, () => {
     spawn(x, y);
     img.destroy();
-  })
+  });
 }
 
 // finds the item, and replaces it with the last item before using pop
@@ -155,7 +160,10 @@ export function removeFast<T>(item: T, array: T[]) {
 }
 export function hasNewHighscore(time: number) {
   let difficulty = UINav.settingsMenu.currentSettings.difficulty;
-  let stored = JSON.parse(localStorage.getItem("phaser-stats") || '{"bestTime": {"easy": -1, "medium": -1, "hard": -1}}');
+  let stored = JSON.parse(
+    localStorage.getItem("phaser-stats") ||
+      '{"bestTime": {"easy": -1, "medium": -1, "hard": -1}}',
+  );
 
   // Fallback in case old data structure exists
   if (typeof stored.bestTime !== "object" || stored.bestTime === null) {
@@ -171,11 +179,15 @@ export function hasNewHighscore(time: number) {
   }
 
   return null;
-} export type Achivements = {
+}
+export type Achivements = {
   beatEasy: boolean;
   beatMedium: boolean;
   beatHard: boolean;
   killedReaper: boolean;
+  lightning30: boolean;
+  heal30: boolean;
+  clutch1Hp: boolean;
 };
 function makeAchivements(): Achivements {
   return {
@@ -183,6 +195,9 @@ function makeAchivements(): Achivements {
     beatMedium: false,
     beatHard: false,
     killedReaper: false,
+    lightning30: false,
+    heal30: false,
+    clutch1Hp: false,
   };
 }
 

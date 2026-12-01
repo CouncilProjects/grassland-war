@@ -18,8 +18,7 @@ import {
   PLAYER_ORIENTED,
 } from "../scenes/asset_mappings/oriantation_ani_map";
 import { EnviromentAffectable } from "../utils/Interfaces";
-const startHp = 10;
-const startSpeed = 50;
+import { markAchivment } from "../utils/utils";
 
 export class Player
   extends Phaser.Physics.Arcade.Sprite
@@ -44,6 +43,8 @@ export class Player
   private onDeathCallback: () => void;
 
   private healthComponent: EntityHealth;
+
+  private positiveHpAffectCount: number = 0;
 
   private inputSource: InputManager;
 
@@ -234,13 +235,22 @@ export class Player
     specialApplication?: (health: number) => number,
   ): void {
     console.log("DEBUG: hp of player affected");
+    const currentHp = this.healthComponent.current;
+    let newHp: number;
     if (specialApplication) {
-      this.healthComponent.current = specialApplication(
-        this.healthComponent.current,
-      );
+      newHp = specialApplication(currentHp);
     } else {
-      this.healthComponent.current += healthDelta;
+      newHp = currentHp + healthDelta;
     }
+    if (newHp > currentHp && currentHp < this.healthComponent.max) {
+      const actualGain = Math.min(newHp, this.healthComponent.max) - currentHp;
+      this.positiveHpAffectCount += actualGain;
+    }
+
+    if (this.positiveHpAffectCount > 30) {
+      markAchivment("heal30");
+    }
+    this.healthComponent.current = newHp;
   }
 
   affectBaseSpeed(

@@ -1,7 +1,9 @@
 export class EnchantmentMenu {
   menuEl = document.getElementById("ui-enchant-menu") as HTMLDivElement;
   backBtn = document.getElementById("enchantBackBtn") as HTMLButtonElement;
-  availablePointsEl = document.getElementById("available-points") as HTMLSpanElement;
+  availablePointsEl = document.getElementById(
+    "available-points",
+  ) as HTMLSpanElement;
 
   ptsPowerEl = document.getElementById("pts-power") as HTMLSpanElement;
   ptsSpeedEl = document.getElementById("pts-speed") as HTMLSpanElement;
@@ -12,13 +14,13 @@ export class EnchantmentMenu {
     power: 0,
     speed: 0,
     endurance: 0,
-    support: 0
+    support: 0,
   };
 
   totalUnlockedAchievements = 0;
 
   constructor(onBack: () => void) {
-    this.backBtn.addEventListener('click', onBack);
+    this.backBtn.addEventListener("click", onBack);
     this.loadProgression();
     this.setupListeners();
   }
@@ -45,14 +47,19 @@ export class EnchantmentMenu {
   calculateUnlockedAchievements(): number {
     let count = 0;
     try {
-      const stats = JSON.parse(localStorage.getItem("phaser-stats") || '{}');
+      const stats = JSON.parse(localStorage.getItem("phaser-stats") || "{}");
       const bestTimes = stats.bestTime || {};
       if (bestTimes.easy !== undefined && bestTimes.easy !== -1) count++;
       if (bestTimes.medium !== undefined && bestTimes.medium !== -1) count++;
       if (bestTimes.hard !== undefined && bestTimes.hard !== -1) count++;
 
-      const achievements = JSON.parse(localStorage.getItem("phaser-achivments") || '{}');
+      const achievements = JSON.parse(
+        localStorage.getItem("phaser-achivments") || "{}",
+      );
       if (achievements.killedReaper) count++;
+      if (achievements.lightning30) count++;
+      if (achievements.heal30) count++;
+      if (achievements.clutch1Hp) count++;
     } catch (e) {
       // Ignore parse errors
     }
@@ -60,7 +67,12 @@ export class EnchantmentMenu {
   }
 
   getTotalAllocated(): number {
-    return this.points.power + this.points.speed + this.points.endurance + this.points.support;
+    return (
+      this.points.power +
+      this.points.speed +
+      this.points.endurance +
+      this.points.support
+    );
   }
 
   getAllocatedPoints() {
@@ -68,12 +80,14 @@ export class EnchantmentMenu {
   }
 
   setupListeners() {
-    const subBtns = this.menuEl.querySelectorAll('.sub-pt-btn');
-    const addBtns = this.menuEl.querySelectorAll('.add-pt-btn');
+    const subBtns = this.menuEl.querySelectorAll(".sub-pt-btn");
+    const addBtns = this.menuEl.querySelectorAll(".add-pt-btn");
 
-    subBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const type = (e.currentTarget as HTMLElement).getAttribute('data-type') as keyof typeof this.points;
+    subBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const type = (e.currentTarget as HTMLElement).getAttribute(
+          "data-type",
+        ) as keyof typeof this.points;
         if (type && this.points[type] > 0) {
           this.points[type]--;
           this.saveProgression();
@@ -82,9 +96,11 @@ export class EnchantmentMenu {
       });
     });
 
-    addBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const type = (e.currentTarget as HTMLElement).getAttribute('data-type') as keyof typeof this.points;
+    addBtns.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const type = (e.currentTarget as HTMLElement).getAttribute(
+          "data-type",
+        ) as keyof typeof this.points;
         const totalAllocated = this.getTotalAllocated();
         if (type && totalAllocated < this.totalUnlockedAchievements) {
           this.points[type]++;
@@ -105,17 +121,20 @@ export class EnchantmentMenu {
     }
 
     this.updateUI();
-    this.menuEl.classList.remove('hidden');
+    this.menuEl.classList.remove("hidden");
   }
 
   hide() {
-    this.menuEl.classList.add('hidden');
+    this.menuEl.classList.add("hidden");
   }
 
   updateUI() {
     this.totalUnlockedAchievements = this.calculateUnlockedAchievements();
     const totalAllocated = this.getTotalAllocated();
-    const availablePoints = Math.max(0, this.totalUnlockedAchievements - totalAllocated);
+    const availablePoints = Math.max(
+      0,
+      this.totalUnlockedAchievements - totalAllocated,
+    );
 
     this.availablePointsEl.textContent = availablePoints.toString();
 
@@ -125,17 +144,16 @@ export class EnchantmentMenu {
     this.ptsSupportEl.textContent = this.points.support.toString();
 
     // Disable/Enable minus buttons
-    const subBtns = this.menuEl.querySelectorAll('.sub-pt-btn');
-    subBtns.forEach(btn => {
-      const type = btn.getAttribute('data-type') as keyof typeof this.points;
+    const subBtns = this.menuEl.querySelectorAll(".sub-pt-btn");
+    subBtns.forEach((btn) => {
+      const type = btn.getAttribute("data-type") as keyof typeof this.points;
       (btn as HTMLButtonElement).disabled = !type || this.points[type] <= 0;
     });
 
     // Disable/Enable plus buttons
-    const addBtns = this.menuEl.querySelectorAll('.add-pt-btn');
-    addBtns.forEach(btn => {
+    const addBtns = this.menuEl.querySelectorAll(".add-pt-btn");
+    addBtns.forEach((btn) => {
       (btn as HTMLButtonElement).disabled = availablePoints <= 0;
     });
   }
 }
-

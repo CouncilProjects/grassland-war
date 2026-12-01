@@ -93,8 +93,9 @@ class UINavigator {
       return;
 
     // Check if web audio context needs unlocking/resuming
-    if (game.sound.context && game.sound.context.state === "suspended") {
-      game.sound.context.resume();
+    const soundManager = game.sound as any;
+    if (soundManager.context && soundManager.context.state === "suspended") {
+      soundManager.context.resume();
     }
 
     activeMusic = game.sound.add(ASSET_KEYS.MENU_MUSIC, {
@@ -123,7 +124,7 @@ function shuffleBag(bag: boolean[]): boolean[] {
 
 function makeChanceBag(): boolean[] {
   if (localStorage.getItem("Phaser-firstTime-flag") == null) {
-    localStorage.setItem("Phaser-firstTime-flag", false);
+    localStorage.setItem("Phaser-firstTime-flag", String(false));
     return [false, false, true]; // make sure a first time player experiences reaper in the 3rd try.
   }
   const bag = Array.from(
@@ -174,4 +175,10 @@ export function getChance(): boolean {
 export const ACHIVMENTS_KEY = "phaser-achivments";
 
 export type AchivementKey =
-  "beatEasy" | "beatMedium" | "beatHard" | "killedReaper";
+  | "beatEasy"
+  | "beatMedium"
+  | "beatHard"
+  | "killedReaper"
+  | "lightning30"
+  | "heal30"
+  | "clutch1Hp";
