@@ -1,4 +1,3 @@
-
 export const CONFIG = Object.freeze({
   LAVA_COUNT: 4,
   RANDOM_LAVA_LIMIT: 3,
@@ -37,10 +36,8 @@ export const CONFIG = Object.freeze({
   DEPTH_BOSS: 1,
   DEPTH_TOWER: 1,
 
-
   ENCHANT_POWER: 0.25,
   ENCHANT_SPEED: 10,
   ENCHANT_ENDURE: 3,
-  ENCHANT_SUPPORT: 1000
-
+  ENCHANT_SUPPORT: 1000,
 });

@@ -1,5 +1,13 @@
-import { GameObjects, Geom, Math, Scale, Scene, Scenes, Time } from "phaser";
-import { BOSS_EVENTS } from "../../events/bossEvents";
+import {
+  GameObjects,
+  Geom,
+  Math as PhaserMath,
+  Scale,
+  Scene,
+  Scenes,
+  Time,
+} from "phaser";
+import { GLOBAL_EVENTS, globalEvent } from "../../events/globalEvents";
 import { getRegistry, REGISTRY_KEYS, setRegistry } from "../../events/registry";
 import { SCENE_KEYS } from "../../Scene_Keys";
 import { DOMTimerLabel } from "../../ui_html/DOMTimerLabel";
@@ -25,6 +33,8 @@ import {
 } from "../utils/utils";
 import { ASSET_KEYS, TILEMAP_ASSET_KEYS } from "./asset_mappings/asset_maps";
 import { HUD } from "./Hud";
+import { BOSS_EVENTS } from "../../events/bossEvents";
+import { ANIMATION_KEYS } from "./asset_mappings/animation_map";
 
 export class Game extends Scene implements HasLava {
   #enviroment: { lava: MapElement[]; gravel: MapElement[] } = {
@@ -78,6 +88,52 @@ export class Game extends Scene implements HasLava {
   create() {
     let descktop = this.sys.game.device.os.desktop;
     this.MODERN_HUD_TEXT_CONFIG = getTextConf(this);
+
+    globalEvent.on(GLOBAL_EVENTS.LIGHTNING_STRIKE, (payload) => {
+      let container = this.add.container(payload.x, payload.y);
+
+      try {
+        this.sound.play(ASSET_KEYS.LIGHTING_STIKE_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
+      } catch (e) {}
+
+      for (let i = 0; i < 8; i++) {
+        let angle = (i * Math.PI) / 4;
+        let distance = 64;
+        let x = 0;
+        let y = 0;
+        let lightSprite = this.add.sprite(x, y, ANIMATION_KEYS.LIGTINGBALL);
+        lightSprite.setOrigin(0.5, 1);
+        lightSprite.rotation = angle + Math.PI / 2;
+        lightSprite.play(ANIMATION_KEYS.LIGTINGBALL);
+        lightSprite.on("animationcomplete", () => {
+          container.destroy();
+        });
+        container.add(lightSprite);
+      }
+
+      this.tweens.add({
+        targets: container,
+        angle: 360 / 4,
+        duration: 1000,
+        repeat: -1,
+      });
+
+      let npcs = (this.#npcGroup.getChildren() as Npc[]).filter(
+        (npc) => npc.active,
+      );
+      for (let npc of npcs) {
+        let dx = npc.x - payload.x;
+        let dy = npc.y - payload.y;
+        let distSq = dx * dx + dy * dy;
+        if (distSq < 128 * 128) {
+          npc.applyDamage(1);
+        }
+      }
+    });
 
     this.#time = UINav.timerLabel;
     this.#time.reset();
@@ -179,7 +235,7 @@ export class Game extends Scene implements HasLava {
       },
       [...this.#towers.map((tower) => tower.getBounds()), bossArea],
       100,
-      CONFIG.LAVA_COUNT + Math.Between(0, CONFIG.RANDOM_LAVA_LIMIT),
+      CONFIG.LAVA_COUNT + PhaserMath.Between(0, CONFIG.RANDOM_LAVA_LIMIT),
       {
         miny: 100,
         minx: 100,
@@ -365,9 +421,10 @@ export class Game extends Scene implements HasLava {
       } catch (e) {
         console.warn("Audio playback failed:", e);
       }
+      let mapBuff = buff as MapBuff;
 
-      (buff as MapBuff).applyEffect(
-        (buff as MapBuff).buffType == "FREEZE"
+      mapBuff.applyEffect(
+        mapBuff.buffType == "FREEZE"
           ? (this.#npcGroup.getChildren() as Npc[]).filter((npc) => npc.active)
           : [this.#player],
       );

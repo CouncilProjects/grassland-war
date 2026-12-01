@@ -9,6 +9,8 @@ export const ASSET_KEYS = Object.freeze({
   NPC_WALK_ANI_SHEET: "npc-walk",
 
   BUFF_ANIMATION_SHEET: "buff-sheet",
+
+  LIGHTING_ANIMATION: "light-animation",
   ATTACK_SHEET: "attack-sheet",
   BOSS_SHEET: "boss-sheet",
   TOWER_SHEET: "tower-sheet",
@@ -28,6 +30,7 @@ export const ASSET_KEYS = Object.freeze({
   BG_BOSS_MUSIC: "bgbossmusic",
   MENU_MUSIC: "menumisic",
   REAPER_ATTACK_SOUND: "reapersoundattack",
+  LIGHTING_STIKE_SOUND: "lihtingsound",
 
   REAPER_MOVE_SHEET: "reaper-move",
   REAPER_ATTACK: "reaper-attack",
@@ -91,6 +94,10 @@ export const AUDIO_ASSETS: asset[] = [
   {
     key: ASSET_KEYS.REAPER_ATTACK_SOUND,
     path: "assets/audio/attackReaperSound.ogg",
+  },
+  {
+    key: ASSET_KEYS.LIGHTING_STIKE_SOUND,
+    path: "assets/audio/lighting.ogg",
   },
 ];
 
@@ -210,6 +217,14 @@ export const SPRITESHEETS: spriteSheetAsset[] = [
     path: "assets/sprites/reaperRegen.png",
     fh: 24,
     fw: 24,
+    margin: 4,
+    spacing: 4,
+  },
+  {
+    key: ASSET_KEYS.LIGHTING_ANIMATION,
+    path: "assets/sprites/lighting.png",
+    fw: 16,
+    fh: 128,
     margin: 4,
     spacing: 4,
   },

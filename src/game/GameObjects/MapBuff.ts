@@ -1,12 +1,13 @@
 import * as Phaser from "phaser";
 import { ANIMATION_KEYS } from "../scenes/asset_mappings/animation_map";
 import { EnviromentAffectable } from "../utils/Interfaces";
-
+import { globalEvent, GLOBAL_EVENTS } from "../../events/globalEvents";
 
 enum BuffType {
   HEAL,
   FREEZE,
-  SPEED
+  SPEED,
+  LIGHTING,
 }
 
 export class MapBuff extends Phaser.Physics.Arcade.Sprite {
@@ -16,7 +17,15 @@ export class MapBuff extends Phaser.Physics.Arcade.Sprite {
 
   buffType: keyof typeof BuffType;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, uses: number, btype: keyof typeof BuffType, effect: (a: EnviromentAffectable) => void, text: string) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    uses: number,
+    btype: keyof typeof BuffType,
+    effect: (a: EnviromentAffectable) => void,
+    text: string,
+  ) {
     super(scene, x, y, text);
     this.play(text);
     this.effect = effect;
@@ -28,7 +37,6 @@ export class MapBuff extends Phaser.Physics.Arcade.Sprite {
 
   applyEffect(a: EnviromentAffectable[]) {
     if (this.uses > 0) {
-
       for (let entity of a) {
         this.effect(entity);
       }
@@ -41,35 +49,72 @@ export class MapBuff extends Phaser.Physics.Arcade.Sprite {
   }
 }
 
-
 export function makeHealBuff(scene: Phaser.Scene, x: number, y: number) {
-  return new MapBuff(scene, x, y, 1, "HEAL",
+  return new MapBuff(
+    scene,
+    x,
+    y,
+    1,
+    "HEAL",
     (a) => {
       a.affectHealth(0, (currHp) => currHp + 2);
     },
-    ANIMATION_KEYS.BUFF.HEAL
-  )
+    ANIMATION_KEYS.BUFF.HEAL,
+  );
 }
 
 export function makeSpeedBuff(scene: Phaser.Scene, x: number, y: number) {
-  return new MapBuff(scene, x, y, 1, "SPEED",
+  return new MapBuff(
+    scene,
+    x,
+    y,
+    1,
+    "SPEED",
     (a) => {
-      a.affectBaseSpeed(0, 5000, (og) => og * 2)
+      console.log("called");
+      a.affectBaseSpeed(0, 5000, (og) => og * 2);
     },
-    ANIMATION_KEYS.BUFF.SPEEDUP
-  )
+    ANIMATION_KEYS.BUFF.SPEEDUP,
+  );
 }
 
 export function makeFreezeBuff(scene: Phaser.Scene, x: number, y: number) {
-  return new MapBuff(scene, x, y, 1, "FREEZE",
+  return new MapBuff(
+    scene,
+    x,
+    y,
+    1,
+    "FREEZE",
     (a) => {
-      a.affectBaseSpeed(0, 5000, (og) => 0)
+      a.affectBaseSpeed(0, 5000, (og) => 0);
     },
-    ANIMATION_KEYS.BUFF.FREEZE
-  )
+    ANIMATION_KEYS.BUFF.FREEZE,
+  );
 }
 
-const allArray = [makeHealBuff, makeFreezeBuff, makeSpeedBuff];
+export function makeLightningBuff(scene: Phaser.Scene, x: number, y: number) {
+  return new MapBuff(
+    scene,
+    x,
+    y,
+    1,
+    "LIGHTING",
+    (a) => {
+      globalEvent.emit(GLOBAL_EVENTS.LIGHTNING_STRIKE, {
+        x: x,
+        y: y,
+      });
+    },
+    ANIMATION_KEYS.BUFF.LIGHTING,
+  );
+}
+
+const allArray = [
+  makeHealBuff,
+  makeFreezeBuff,
+  makeSpeedBuff,
+  makeLightningBuff,
+];
 
 export function randomBuff(scene: Phaser.Scene, x: number, y: number) {
   let index = Phaser.Math.Between(0, allArray.length - 1);
