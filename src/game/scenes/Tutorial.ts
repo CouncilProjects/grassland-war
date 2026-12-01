@@ -9,6 +9,7 @@ import { Npc } from "../GameObjects/Npc";
 import {
   makeFreezeBuff,
   makeHealBuff,
+  makeLightningBuff,
   makeSpeedBuff,
 } from "../GameObjects/MapBuff";
 import { showUImenu, UINav } from "../../ui_html/UI-Controller";
@@ -243,13 +244,23 @@ export class TutorialScene extends Scene {
       case 4:
         // Stage 4: Buff items description
         const text4 =
-          "Buff Items:\n• Heal: Restores 2 HP\n• Speed: Grants a 2x speed boost\n• Freeze: Freezes enemies in place for 5 seconds";
+          "Buff Items:\n• Heal: Restores 2 HP\n• Speed: Grants a 2x speed boost\n• Freeze: Freezes enemies in place for 5 seconds\n• Lighting: Damages enemy chasers in the area";
         this.tutorialText?.setText(text4);
 
         let healBuff = makeHealBuff(this, width / 2 - 120, height / 2 + 50);
         let speedBuff = makeSpeedBuff(this, width / 2, height / 2 + 50);
         let freezeBuff = makeFreezeBuff(this, width / 2 + 120, height / 2 + 50);
-        this.stageObjectsGroup.addMultiple([healBuff, speedBuff, freezeBuff]);
+        let ligitngBuff = makeLightningBuff(
+          this,
+          width / 2 + 240,
+          height / 2 + 50,
+        );
+        this.stageObjectsGroup.addMultiple([
+          healBuff,
+          speedBuff,
+          freezeBuff,
+          ligitngBuff,
+        ]);
         break;
       case 5:
         const text5 =
@@ -270,12 +281,13 @@ export class TutorialScene extends Scene {
         break;
       case 7:
         const text7 =
-          "The Reaper has a 10% spawn chance.\nDefeat it quickly as its attacks get faster every time it launches an attack.\nAt low HP, it teleports to the nearest lava, destroying it and starting its regeneration.\nGet close to stop its regeneration.";
+          "The Reaper is a special enemy with 10% spawn chance.\nDefeat it quickly as its attacks get faster every time it launches an attack.\nAt low HP, it teleports to the nearest lava, destroying it and starting its regeneration.\nGet close to stop its regeneration.";
         this.tutorialText?.setText(text7);
         break;
       case 8:
-        const text8 =
-          "Lastly, completing achievements will earn you points you can use to get enchantments helping you achieve better times.";
+        const text8 = isMobile
+          ? "Lastly, completing achievements will earn you points to get enchantments for better times.\nGo to settings to reposition the mobile attack button, adjust volume, or change difficulty."
+          : "Lastly, completing achievements will earn you points you can use to get enchantments helping you achieve better times.\nIn settings you can also control volume and difficulty.";
         this.tutorialText?.setText(text8);
         break;
     }
