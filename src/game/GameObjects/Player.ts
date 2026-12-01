@@ -166,7 +166,11 @@ export class Player
   private applyAttack() {
     //this.events.emit(PLAYER_EVENTS.ACTIVATE_DAMAGE, { coords: deathZone, ori: this.directionalMovementComponent.oriantation });
     try {
-      this.scene.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND);
+      this.scene.sound.play(ASSET_KEYS.PLAYER_ATTACK_SOUND, {
+        volume:
+          UINav.settingsMenu.currentSettings.masterVolume *
+          UINav.settingsMenu.currentSettings.sfxVolume,
+      });
     } catch (e) {
       // Sound play failed safely
     }
@@ -197,7 +201,11 @@ export class Player
   applyDamage(damage: number, onDeath?: () => void): void {
     this.healthComponent.current -= damage;
     try {
-      this.scene.sound.play(ASSET_KEYS.PLAYER_HURT_SOUND);
+      this.scene.sound.play(ASSET_KEYS.PLAYER_HURT_SOUND, {
+        volume:
+          UINav.settingsMenu.currentSettings.masterVolume *
+          UINav.settingsMenu.currentSettings.sfxVolume,
+      });
     } catch (e) {
       // Sound play failed safely
     }

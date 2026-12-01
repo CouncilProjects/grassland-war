@@ -11,6 +11,7 @@ import { ASSET_KEYS } from "../scenes/asset_mappings/asset_maps";
 import { REAPER_ORIENTED } from "../scenes/asset_mappings/oriantation_ani_map";
 import { hasLava, Hittable } from "../utils/Interfaces";
 import { markAchivment } from "../utils/utils";
+import { UINav } from "../../ui_html/UI-Controller.ts";
 
 export class Reaper extends Phaser.GameObjects.Container implements Hittable {
   #bodySprite: Phaser.GameObjects.Sprite;
@@ -76,7 +77,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
       this.#dead = true;
       markAchivment("killedReaper");
       try {
-        this.scene.sound.play(ASSET_KEYS.REAPER_DEATH_SOUND);
+        this.scene.sound.play(ASSET_KEYS.REAPER_DEATH_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
       } catch (e) {
         // Sound play failed safely
       }
@@ -190,7 +195,11 @@ export class Reaper extends Phaser.GameObjects.Container implements Hittable {
     if (this.#attackManager.attackArea.enable) {
       //this.#attackManager.hideSprite();
       try {
-        this.scene.sound.play(ASSET_KEYS.REAPER_ATTACK_SOUND);
+        this.scene.sound.play(ASSET_KEYS.REAPER_ATTACK_SOUND, {
+          volume:
+            UINav.settingsMenu.currentSettings.masterVolume *
+            UINav.settingsMenu.currentSettings.sfxVolume,
+        });
       } catch (e) {
         // Sound play failed safely
       }
