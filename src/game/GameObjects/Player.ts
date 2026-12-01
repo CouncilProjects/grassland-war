@@ -221,12 +221,36 @@ export class Player
     }
   }
 
-  affectHealth(healthDelta: number): void {
-    this.healthComponent.current += healthDelta;
+  affectHealth(
+    healthDelta: number,
+    specialApplication?: (health: number) => number,
+  ): void {
+    console.log("DEBUG: hp of player affected");
+    if (specialApplication) {
+      this.healthComponent.current = specialApplication(
+        this.healthComponent.current,
+      );
+    } else {
+      this.healthComponent.current += healthDelta;
+    }
   }
 
-  affectBaseSpeed(speedDelta: number): void {
-    this.speed += speedDelta;
+  affectBaseSpeed(
+    speedDelta: number,
+    time: number,
+    specialApplication: (originalSpeed: number) => number,
+  ): void {
+    console.debug("SPEED OF PLAYER");
+    const originalSpeed = this.speed;
+    this.speed = specialApplication(this.speed);
+    let difference = this.speed - originalSpeed;
+    this.currentFrameSpeed = this.speed;
+
+    if (time > 0) {
+      this.scene.time.delayedCall(time, () => {
+        this.speed -= difference;
+      });
+    }
   }
 
   teleport(x: number, y: number): void {
